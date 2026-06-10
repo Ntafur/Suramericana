@@ -1,0 +1,99 @@
+{
+  "numDocumentoIdObligado": "860035992",
+  "numFactura": "11355001",
+  "tipoNota": null,
+  "numNota": null,
+  "usuarios": [
+    {
+      "tipoDocumentoIdentificacion": "CC",
+      "numDocumentoIdentificacion": "1015432876",
+      "tipoUsuario": "04",
+      "fechaNacimiento": "1988-02-11",
+      "codSexo": "M",
+      "codPaisResidencia": "170",
+      "codMunicipioResidencia": "11001",
+      "codZonaTerritorialResidencia": "02",
+      "incapacidad": "NO",
+      "consecutivo": 1,
+      "codPaisOrigen": "170",
+      "servicios": {
+        "consultas": [
+          {
+            "codPrestador": "110010911101",
+            "fechaInicioAtencion": "2026-05-12 09:15",
+            "numAutorizacion": "555123987654",
+            "codConsulta": "890701",
+            "modalidadGrupoServicioTecSal": "01",
+            "grupoServicios": "05",
+            "codServicio": 1102,
+            "finalidadTecnologiaSalud": "15",
+            "causaMotivoAtencion": "38",
+            "codDiagnosticoPrincipal": "J039",
+            "codDiagnosticoRelacionado1": null,
+            "codDiagnosticoRelacionado2": null,
+            "codDiagnosticoRelacionado3": null,
+            "tipoDiagnosticoPrincipal": "01",
+            "tipoDocumentoIdentificacion": "CC",
+            "numDocumentoIdentificacion": "1077148046",
+            "vrServicio": 185000,
+            "conceptoRecaudo": "05",
+            "valorPagoModerador": 0,
+            "numFEVPagoModerador": null,
+            "consecutivo": 1
+          }
+        ],
+        "medicamentos": [
+          {
+            "codPrestador": "110010911101",
+            "numAutorizacion": "555123987654",
+            "idMIPRES": null,
+            "fechaDispensAdmon": "2026-05-12 09:40",
+            "codDiagnosticoPrincipal": "J039",
+            "codDiagnosticoRelacionado": null,
+            "tipoMedicamento": "01",
+            "codTecnologiaSalud": "32606-03",
+            "nomTecnologiaSalud": null,
+            "concentracionMedicamento": 0,
+            "unidadMedida": 0,
+            "formaFarmaceutica": null,
+            "unidadMinDispensa": 3,
+            "cantidadMedicamento": 1,
+            "diasTratamiento": 1,
+            "tipoDocumentoIdentificacion": "CC",
+            "numDocumentoIdentificacion": "1077148046",
+            "vrUnitMedicamento": 9535,
+            "vrServicio": 9535,
+            "conceptoRecaudo": "05",
+            "valorPagoModerador": 0,
+            "numFEVPagoModerador": null,
+            "consecutivo": 1
+          }
+        ],
+        "procedimientos": [
+          {
+            "codPrestador": "110010911101",
+            "fechaInicioAtencion": "2026-05-12 10:05",
+            "numAutorizacion": null,
+            "codProcedimiento": "903841",
+            "idMIPRES": null,
+            "viaIngresoServicioSalud": "01",
+            "modalidadGrupoServicioTecSal": "01",
+            "grupoServicios": "02",
+            "codServicio": 706,
+            "finalidadTecnologiaSalud": "15",
+            "tipoDocumentoIdentificacion": "CC",
+            "numDocumentoIdentificacion": "1077148046",
+            "codDiagnosticoPrincipal": "J039",
+            "codDiagnosticoRelacionado": null,
+            "codComplicacion": null,
+            "vrServicio": 42000,
+            "conceptoRecaudo": "05",
+            "valorPagoModerador": 0,
+            "numFEVPagoModerador": null,
+            "consecutivo": 1
+          }
+        ]
+      }
+    }
+  ]
+}

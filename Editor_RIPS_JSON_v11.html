@@ -1,0 +1,2796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor RIPS - Numero de Autorizacion v11</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/7z-wasm@1.2.0/7zz.umd.js" defer></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2438;
+    --border: #2a3050;
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+.btn-download-all {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(59,130,246,.3);
+}
+
+.btn-download-all:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(59,130,246,.4);
+}
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo img {
+    height: 45px;
+    object-fit: contain;
+  }
+  {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  header h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  header p { font-size: 12px; color: var(--text3); }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* BUTTONS */
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity .15s, transform .1s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: .85; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-success { background: var(--accent2); color: white; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* LAYOUT */
+  .layout { display: flex; height: calc(100vh - 61px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 280px;
+    min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .file-list { overflow-y: auto; flex: 1; }
+
+  .file-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .12s;
+    position: relative;
+  }
+  .file-item:hover { background: var(--surface2); }
+  .file-item.active {
+    background: rgba(59,130,246,.12);
+    border-left: 2px solid var(--accent);
+  }
+  .file-item-name {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text);
+    word-break: break-all;
+    margin-bottom: 4px;
+  }
+  .file-item-meta {
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .badge-modified { background: rgba(245,158,11,.15); color: var(--warn); }
+  .badge-saved { background: rgba(16,185,129,.15); color: var(--accent2); }
+
+  /* SELECCIÓN DE ARCHIVOS PARA DESCARGA 7z */
+  .sidebar-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .file-sel-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .file-select-filters {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .file-filter-btn {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 5px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all .12s;
+    white-space: nowrap;
+  }
+  .file-filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .file-item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .file-check {
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  /* DROP ZONE */
+  .drop-zone {
+    margin: 16px;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(59,130,246,.05);
+  }
+  .drop-zone input { display: none; }
+  .drop-zone-icon { font-size: 28px; margin-bottom: 8px; }
+  .drop-zone p { font-size: 12px; color: var(--text3); line-height: 1.5; }
+  .drop-zone span { color: var(--accent); font-weight: 500; }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOOLBAR */
+  .toolbar {
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-group { display: flex; align-items: center; gap: 8px; }
+  .toolbar-sep {
+    width: 1px; height: 24px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box input {
+    font-family: var(--sans);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 10px 6px 30px;
+    border-radius: 6px;
+    width: 200px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box svg {
+    position: absolute;
+    left: 8px;
+    color: var(--text3);
+    pointer-events: none;
+  }
+
+  select {
+    font-family: var(--sans);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .stats-bar {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-left: auto;
+  }
+  .stats-bar b { color: var(--text2); }
+
+  /* TABLE */
+  .table-wrap { flex: 1; overflow: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+
+.table-wrap {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  z-index: 0;
+}
+
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(42,48,80,.5);
+    transition: background .1s;
+  }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  tbody tr.modified { background: rgba(245,158,11,.04); }
+
+  td {
+    padding: 8px 14px;
+    vertical-align: middle;
+    color: var(--text2);
+  }
+
+  td.mono { font-family: var(--mono); font-size: 12px; }
+
+  .tipo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .tipo-consultas       { background: rgba(99,102,241,.15);  color: #818cf8; }
+  .tipo-procedimientos  { background: rgba(59,130,246,.15);  color: #60a5fa; }
+  .tipo-medicamentos    { background: rgba(16,185,129,.15);  color: #34d399; }
+  .tipo-otrosServicios  { background: rgba(245,158,11,.15);  color: #fbbf24; }
+  .tipo-hospitalizacion { background: rgba(239,68,68,.15);   color: #f87171; }
+  .tipo-urgencias       { background: rgba(236,72,153,.15);  color: #f472b6; }
+
+  .auth-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .auth-display {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .auth-display.original { color: var(--danger); text-decoration: line-through; font-size: 11px; }
+  .auth-display.new { color: var(--accent2); }
+
+  /* INLINE EDIT */
+  .auth-input {
+    font-family: var(--mono);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    width: 130px;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(59,130,246,.2);
+  }
+
+  .edit-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .12s;
+    white-space: nowrap;
+  }
+  .edit-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(59,130,246,.08);
+  }
+  .save-btn {
+    background: none;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .12s;
+  }
+  .save-btn:hover { background: rgba(16,185,129,.15); }
+  .cancel-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .cancel-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .12s;
+    white-space: nowrap;
+  }
+  .clear-btn:hover {
+    border-color: var(--warn);
+    color: var(--warn);
+    background: rgba(245,158,11,.08);
+  }
+
+  /* BULK EDIT PANEL */
+  .bulk-panel {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .bulk-panel.visible { display: flex; }
+  .bulk-panel label { font-size: 12px; color: var(--text2); }
+  .bulk-panel input {
+    font-family: var(--mono);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    width: 180px;
+    outline: none;
+  }
+  .bulk-panel input:focus { border-color: var(--accent); }
+  .bulk-count { font-family: var(--mono); font-size: 12px; color: var(--warn); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text3);
+    padding: 40px;
+    text-align: center;
+  }
+  .empty-state .icon { font-size: 48px; opacity: .4; }
+  .empty-state h2 { font-size: 16px; font-weight: 500; color: var(--text2); }
+  .empty-state p { font-size: 13px; line-height: 1.6; max-width: 320px; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 2147483647; /* Siempre por encima del modal de editor de fechas */
+  }
+  .toast {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    color: var(--text);
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    animation: slideIn .2s ease;
+    max-width: 320px;
+  }
+  .toast.error { border-left-color: var(--danger); }
+  .toast.warn { border-left-color: var(--warn); }
+
+  @keyframes slideIn {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* Barra de desplazamiento más gruesa: ventana principal y editor de fechas */
+  .table-wrap::-webkit-scrollbar,
+  .date-editor-body::-webkit-scrollbar,
+  .date-editor-modal ::-webkit-scrollbar { width: 14px; height: 14px; }
+  .table-wrap::-webkit-scrollbar-track,
+  .date-editor-body::-webkit-scrollbar-track,
+  .date-editor-modal ::-webkit-scrollbar-track {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+  }
+  .table-wrap::-webkit-scrollbar-thumb,
+  .date-editor-body::-webkit-scrollbar-thumb,
+  .date-editor-modal ::-webkit-scrollbar-thumb {
+    background: #3a4a6a;
+    border-radius: 7px;
+    border: 3px solid var(--surface);
+    min-height: 40px;
+  }
+  .table-wrap::-webkit-scrollbar-thumb:hover,
+  .date-editor-body::-webkit-scrollbar-thumb:hover,
+  .date-editor-modal ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+  .table-wrap,
+  .date-editor-body,
+  .date-editor-modal { scrollbar-width: auto; scrollbar-color: #3a4a6a var(--surface); }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .sidebar { width: 220px; min-width: 180px; }
+    .search-box input { width: 140px; }
+  }
+
+  /* FLATPICKR DARK THEME OVERRIDES */
+  .flatpickr-calendar {
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5) !important;
+  }
+  .flatpickr-months { background: var(--surface) !important; border-radius: 8px 8px 0 0 !important; }
+  .flatpickr-month { color: var(--text) !important; fill: var(--text) !important; }
+  .flatpickr-current-month { color: var(--text) !important; }
+  .flatpickr-current-month input.cur-year { color: var(--text) !important; }
+  .flatpickr-prev-month, .flatpickr-next-month { fill: var(--text2) !important; }
+  .flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg { fill: var(--accent) !important; }
+  .flatpickr-weekday { color: var(--text3) !important; background: var(--surface) !important; }
+  .flatpickr-weekdays { background: var(--surface) !important; }
+  .flatpickr-day { color: var(--text2) !important; border-radius: 4px !important; }
+  .flatpickr-day:hover { background: rgba(59,130,246,.2) !important; border-color: transparent !important; }
+  .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: white !important;
+  }
+  .flatpickr-day.inRange {
+    background: rgba(59,130,246,.15) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .flatpickr-day.today { border-color: var(--accent2) !important; }
+  .flatpickr-day.flatpickr-disabled { color: var(--text3) !important; opacity: .4; }
+
+  #rangoFecha,
+  #rangoFecha + input.flatpickr-input {
+    font-family: var(--sans);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+    width: 230px;
+    transition: border-color .15s;
+  }
+  #rangoFecha:focus,
+  #rangoFecha + input.flatpickr-input:focus { border-color: var(--accent); }
+  #rangoFecha::placeholder,
+  #rangoFecha + input.flatpickr-input::placeholder { color: var(--text3); }
+
+  #deRangoFecha,
+  .de-toolbar-group input.flatpickr-input,
+  .de-toolbar-group input.flatpickr-alt-input {
+    font-family: var(--sans) !important;
+    background: var(--bg) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text) !important;
+    font-size: 13px !important;
+    padding: 6px 10px !important;
+    border-radius: 6px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    width: 230px !important;
+    min-width: 230px !important;
+    transition: border-color .15s !important;
+  }
+  #deRangoFecha:focus,
+  .de-toolbar-group input.flatpickr-input:focus,
+  .de-toolbar-group input.flatpickr-alt-input:focus { border-color: var(--accent) !important; }
+  #deRangoFecha::placeholder,
+  .de-toolbar-group input.flatpickr-input::placeholder,
+  .de-toolbar-group input.flatpickr-alt-input::placeholder { color: var(--text3) !important; }
+
+  /* Date editor modal */
+  .date-editor-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    animation: deFade .18s ease-out;
+  }
+  .date-editor-overlay.visible { display: flex; }
+
+  @keyframes deFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .date-editor-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 24px 64px rgba(0,0,0,.55);
+    width: 100%;
+    max-width: 1400px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: deSlide .22s ease-out;
+  }
+  @keyframes deSlide {
+    from { transform: translateY(12px) scale(.985); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .date-editor-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(180deg, var(--surface2), var(--surface));
+  }
+  .date-editor-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .date-editor-header p {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .date-editor-toolbar {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    background: var(--surface);
+  }
+  .de-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .de-toolbar-group label {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+  .de-toolbar-group select,
+  .de-toolbar-group input[type="text"],
+  .de-toolbar-group input[type="date"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    outline: none;
+    min-width: 160px;
+    transition: border-color .15s;
+  }
+  .de-toolbar-group input[type="text"]:focus,
+  .de-toolbar-group select:focus,
+  .de-toolbar-group input[type="date"]:focus {
+    border-color: var(--accent);
+  }
+  .de-toolbar-actions {
+    margin-left: auto;
+  }
+  .de-bulk-date {
+    min-width: 150px !important;
+  }
+
+  .date-editor-body {
+    flex: 1;
+    overflow: auto;
+    background: var(--bg);
+  }
+
+  .de-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .de-table thead {
+    position: sticky;
+    top: 0;
+    background: var(--surface2);
+    z-index: 5;
+  }
+  .de-table th {
+    text-align: left;
+    padding: 11px 12px;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .de-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .de-table tbody tr:hover {
+    background: rgba(59,130,246,.06);
+  }
+  .de-table tbody tr.de-modified {
+    background: rgba(16,185,129,.07);
+  }
+  .de-table tbody tr.de-invalid {
+    background: rgba(239,68,68,.09);
+  }
+  .de-col-check { width: 32px; text-align: center; }
+  .de-table td.de-mono {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text2);
+  }
+  .de-tipo-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .de-tipo-consultas       { color: #60a5fa; border-color: rgba(96,165,250,.4); }
+  .de-tipo-procedimientos  { color: #34d399; border-color: rgba(52,211,153,.4); }
+  .de-tipo-medicamentos    { color: #fbbf24; border-color: rgba(251,191,36,.4); }
+  .de-tipo-otrosServicios  { color: #c084fc; border-color: rgba(192,132,252,.4); }
+  .de-tipo-hospitalizacion { color: #f472b6; border-color: rgba(244,114,182,.4); }
+  .de-tipo-urgencias       { color: #f87171; border-color: rgba(248,113,113,.4); }
+
+  .de-date-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    outline: none;
+    min-width: 140px;
+  }
+  .de-date-input:focus {
+    border-color: var(--accent);
+  }
+  .de-date-input.de-input-invalid {
+    border-color: var(--danger);
+    background: rgba(239,68,68,.08);
+  }
+
+  .de-status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .de-status-ok      { background: rgba(100,116,139,.18); color: var(--text3); }
+  .de-status-mod     { background: rgba(16,185,129,.18); color: #34d399; }
+  .de-status-err     { background: rgba(239,68,68,.18);  color: #f87171; }
+
+  .de-btn-revert {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .15s;
+  }
+  .de-btn-revert:hover {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .de-btn-revert:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+  }
+
+  .date-editor-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface);
+  }
+  .de-stats {
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .de-stats strong { color: var(--text); }
+  .de-footer-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .de-empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text3);
+  }
+  .de-empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+  .de-empty-state p { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN0AAADkCAMAAAArb9FNAAAAyVBMVEX///8aN2XlBkYaNmUTM2O7w9EKMWMSMmL7/P3q7PFSZonh5etNY4itt8fd4egLL2FIXYJZaouLmLBccJCapbmkrr/lAEL09vjX3OQfPWs5UXlwgJzw8vXHztnU2eLN09w/VXzqMmWAjqUxS3XByNQAKV0nQ3D3tcf+8fXrSHX95+7wdpbqNmj6zdrkAD3zkaz5w9J3hqCHla1meJb71+Hyg6D2rMHtVH7mGE7tYIXnJFb1pbr4xtT+7vPvbI/84en0l7DtW4H2qL7+/w6jAAAKxElEQVR4nO2ZC3eaShDHQ3iLCPII8lAJKCZtkhZJmzRpHu33/1B3dxYVFIx6c47Hnvnd3nPCys7ufx+zs8PZGYIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCIIgCHLyvNx/n82+319VSm5nayWnysvs6/Ul4eHHTGElX35Cyc3Dt1vluH3733x/eDwvefx1S0t+3ixLnl6/HLt//4er5/OL8yV3N7Ort2+1kuvfpzt9L9+eKlLoZP14fawVnN/Mjt3Jg5ldnq/x9Lhe8uvt2L08kPuHi3UtDXw9Udf5/LSDuIvL22P38zB+7TJ15+fPx+7nQbw87aTu4vUkl+b9TjN3fvHnJA+92W4L8+L6JL3m847qHk5y7t53VPfn5dg9PYRd5+40D7wd9935+7E7ehC7+cyLm/tjd/Qgri53mbzH95NcmGdnr7uoez3J84Dwd4c48/pEo8yzs7c/H03e3c3vY3fycP5u3ObWOFGPwnj7tV3cw8kuS+D79ba1+XDCyxL4u0Xdw8kn/K7W80b/zLIElPfHRnkXN9+P3bXP4OrvTZO6ux8nGqKsc/unYXXenW4es45y/745fXf/xMIElN+vT3f1+bt7P3anPpGX2dfLmnu5ON0As5G3n3+ezi/uLpjGixOOn5t5uZ19e72+fHp8JPHn4+P7sfvz6ShXX95+z56f3789/z3Vix2C/EMo6miiu47juPpkoH7+9cEjrBqrPuzDCHo42LNpTbQKM/WF6dQQ/LRbJPooOqj5FiInIbjMZuTO6YO6vxkv5DmO4/O9+qa5/Uwg8FCXp39m5nz0iRMoUpuCP4QH3SdNyb61//SpXZn0UO5qu1fx3ECQqa4VPJFopOLnyXMM2oAkwkNucDzt454LjKB2BGJG2ENd5AQ8nTSeI4oMQyL/kz/JP9/9THV0zEp1IX0gfRztbWZvdYrlgzhOMPg4tBzXmRepYQicbB6wMdqoqcunpEVe6vT2NrOvOs/1aQWe801rGLHJUtSJZWa+vnfj7dTUTeI0y7L4gKWxrzoxEMCVpPP6Lhi57mE+u5maOmWsE4YHrPs91UUJOBGBt9adrPKZ4urqiHHCIWb2U6foAey59BMdSCNr6g6lTZ0SaePxZDIeaNU5iRIfToB8h8Hw1N5oTOq3xTGKNhiPepUlQJoc0Ap0N3+sTol65O1Rq3mgWV2k53YnjoMgNjvhfHWOjU226T4cU0W0wr5pxrHZtXNrvCof666re9BCh/zcLSaLX4aJTUvMTpGM1tQNSCV3XLWvuXnRBfP93Gk/KRrUKaoTCxKEIjQMkWWh62pMoMsO8Xy771dUvUOrlchyZrule9U6xPDU9YYdToIfpzmsDW9o+1JZQ5ayJJEr6kYB+UVaDanSs9KVfVnww3HLpt9Up7qdqcBVYhGel41Yh/o5dZh8tt33K2Kfl6sGON4wOsxAzyTNybkTGOULhgPinExipyh7X8ggXijV6RINF3irtB/pqSFU3ibm06R5vDfUeYtQhHSJIJf1C3jBhiENxo2mFgbELmuYl2kcI5QqbHWpjo8D2ltqXZDoylTc8pwh40jKoPWqOhlCo1Kd55osDqQri18Mh9Mob12dmvjMuB+EiWXldgqDLNg0UPBMeLmzbWEqVkrDMvJfaod5HnZYaCP3taU66A8XkF/ttEPdiu6zeJxWCQszW7yzVAdPTJ3iZuVI+HG3G2flGvAbd8u6OjeDcRJMZ6JGUaRqok2ry6AuiunLcrHtaBuCAV4IErGnRqo6cG3adaGqjvyczoeqqvZEekZrHei+kJIqmqqN9a7P19XxK3Vjk4kje3k8Gg31ecpGpnG7rKkbdNm42WOvdJSKIyzVqQH928i3OGHNhoUl25NoaWBDHScEIjsK6CHtOT4sLlJWRnYDWECN6qIExAmxzhyd4ok2C3uLhlOqrk6hvoqMbPVNd6VOSz9Sx8aCl/uViNfdVMc5FRODPuxmoXLM9DoC37wyh8GGYxuBBN7XN7tVVzdiw1C7a+ylrtff9Dub6vi42oCewdQUVTtzo2XuwBjvJ9UuuBBiGMXmzqur06dg1KrVraj7cGWKKQxPUt2ZDeo61eOVLczMqdpxWtQpCdQPauHEKIZGzc3bbU2dl4PRrLaCK+o+9Coei9TSSbWwQV2/0kLEOmwOt6hbrky1gFSCXeuhUsDv9VY31RGXAINQe6Oizut+cCKoNviMeo6gSV3FghpCkV27m7bNHXOv0loaaO63eM2aurHJ5qZNHTvNhaA1sBt0wafU3dcHc6cV4GjCWp22uRtBfSmprx4nY25lu7oJ21dhq7ocOtIeiY1hB0hJbWh3UcevXTva5m7M9sa8vvNBHce5H6mDk7tdnQ7nkBA2HC1nKwN7qqMrk+e3zt1SHasv5fW5s7JdVibr3Ja5G8LQCfHm/mUMY25vdSoLze3aXm1bmRqcONKa888hesw272X1fcfm3a69UYlVSE9YWNcSkpNtAZNfb/wjnzlnrqw2Ym1zF4XCptuK+qA+qHndqjoTOq/14SGtzrtXVNQpExPC0GwjrcLQOuAz4+ph7iXSVnUKhLacb1UNtaljY712OIqwMNeOiYo6LgPdXihBTFRdwBNuFUUvDidS5DSeeV4OvpmrGhgG2+fubEJXDC/E1QFrW5lMCTkdK26bzCeEbQ1divosPp9Dey7EKkJ3mV3zhiysXqg7G7JAkc/yYc2YKiZUkstile5y8pQRM7BFXXngCUmlsHXuerYED+HyeNQc1mbccOtUCjYwfkg/uPTY9UXuuj0SvSvewIrZBXGpTtFTJs8gV5xBRFNxitcb6nY2pcdgrwOzb3REyOYoPbcLafJt6s4m0D1OskUNEntKNA7rUfRKnaJn7FZuuxptWx0WGbsuNX5ESRbXW16ENDqsLD4tIIfe98tfl+rIfSXly8tz0M8dgpXQCyfP+XOVBo3suhWEjqu7Fm2a/0idNy+/SwQFqaS7Tt5lqbem22tEAxP6Ou2iY+Xldc+3G0OMxVhwU7pTtcJgIwGXeoF0Rcj8mjpy808lZp/mlOi3EsgvEWhsqxZlxoTKpWldTvD97fuOlBbCslWf1YLHacPtlbzMcirQxTL3QBbLpDG0j/JyfqbgCoZ9WBPwDz7zdB0af1TU0axQJlSSNuXcC35Ih48EY5V8DhkBM4k/Unc2CH1hVamsKqRl/EKzRtwqazRIlvmURStcty0PryYCpHaYujMt8ctMD83hZIUW2VPDmNbcbaTb/lRiw8CGUTb4TvmldJBkLGVFx0bi7J5aTCVpyi49Wp9+E1s/jSEVxNFabFxpy1KQLKZjwhsSqbQ6BZyubKwSRoYRW+2ZHlUv4jTzF6nRSJyb5NHPsqCTiGQrTawkSSa1PauoomXTSmTVkjdT07b03mL0IjE36XKm5aHeIwbyMAzZRxRlkpC/rfHGSCsDPe8uDKakZX2Vo4xcasDRKi+7Ie0jbSMzC6ctnVlWH+mOtTqglZ7o0q/9w0UWu/EbhTcib1nJ3HF04jzXftKd+dxyxYG3qL80oLR+8VC0iV4aHK7lzzfreAPRtUgbjj7Y5fPMYZ892r/NHPbRZr96h7aBIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiCIAiyK/8BVujf9zutFkoAAAAASUVORK5CYII=" alt="Logo"></div>
+  <div>
+    <h1>Editor de Números de Autorización</h1>
+    <p>Corrección masiva e individual de <code style="font-family:var(--mono);font-size:11px;color:var(--accent)">numAutorizacion</code> en archivos RIPS JSON</p>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-sm" id="btnFillNullsMode" disabled title="Reemplaza los null de cada archivo por su autorización más frecuente" style="background:var(--surface2);color:var(--accent2);border:1px solid var(--border)">
+       Autocompletar nulls
+    </button>
+    <button class="btn btn-sm" id="btnApplyNA" disabled title="Solo en archivos con estado Modificado: reemplaza numNota null por el valor de numFactura y tipoNota null por la constante &quot;NA&quot;" style="background:var(--surface2);color:var(--accent);border:1px solid var(--border)">
+       NA
+    </button>
+    <button class="btn btn-sm" id="btnRemoveNA" disabled title="Quita el NA: en archivos con tipoNota = &quot;NA&quot; vuelve a dejar numNota y tipoNota en null" style="background:var(--surface2);color:var(--danger);border:1px solid var(--border)">
+       Quitar NA
+    </button>
+    <button class="btn btn-sm" id="btnExportNullsCsv" disabled title="Exporta un CSV con alertas: autorizaciones null, códigos TAP en otros servicios y urgencias >48h" style="background:var(--surface2);color:var(--warn);border:1px solid var(--border)">
+       ! Alertas
+    </button>
+    <button class="btn btn-sm" id="btnOpenDateEditor" title="Abrir editor de fechas" style="background:var(--surface2);color:var(--text);border:1px solid var(--border)">
+      🗓 Editar Fechas
+    </button>
+    <button class="btn btn-primary btn-sm" id="btnExportAll" disabled title="Descarga los archivos marcados con la casilla de selección en un único 7z, conservando el nombre original">
+      ⬇ Descargar todos (7z)
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<!-- DATE EDITOR MODAL (ventana secundaria dentro del mismo programa) -->
+<!-- ============================================================ -->
+<div id="dateEditorOverlay" class="date-editor-overlay" aria-hidden="true">
+  <div class="date-editor-modal" role="dialog" aria-labelledby="dateEditorTitle">
+    <div class="date-editor-header">
+      <div>
+        <h2 id="dateEditorTitle">🗓 Editor de Fechas</h2>
+        <p>Modifica únicamente la fecha (YYYY-MM-DD). La hora original del JSON se preserva automáticamente al exportar.</p>
+      </div>
+      <button class="btn btn-sm" id="btnCloseDateEditor" style="background:var(--surface2);color:var(--text);border:1px solid var(--border)">✕ Cerrar</button>
+    </div>
+
+    <div class="date-editor-toolbar">
+      <div class="de-toolbar-group">
+        <label>Archivo:</label>
+        <select id="deFileSelect"></select>
+      </div>
+      <div class="de-toolbar-group">
+        <label>Tipo de nodo:</label>
+        <select id="deTipoFilter">
+          <option value="all">Todos</option>
+          <option value="consultas">Consultas</option>
+          <option value="procedimientos">Procedimientos</option>
+          <option value="medicamentos">Medicamentos</option>
+          <option value="otrosServicios">Otros Servicios</option>
+          <option value="hospitalizacion">Hospitalización</option>
+          <option value="urgencias">Urgencias</option>
+        </select>
+      </div>
+      <div class="de-toolbar-group">
+        <label>Buscar:</label>
+        <input type="text" id="deSearch" placeholder="Código, consecutivo, fecha...">
+      </div>
+      <div class="de-toolbar-group">
+        <label>📅 Rango:</label>
+        <input type="text" id="deRangoFecha" placeholder="Filtrar por rango de fechas" readonly>
+        <button id="btnDeClearDates" title="Limpiar fechas" style="background:none;border:1px solid var(--border);color:var(--text3);border-radius:4px;padding:4px 7px;font-size:11px;cursor:pointer;font-family:var(--sans);">✕</button>
+      </div>
+      <div class="de-toolbar-group de-toolbar-actions">
+        <button class="btn btn-sm btn-primary" id="btnDeBulkApply" title="Aplicar la fecha ingresada abajo a todas las filas seleccionadas">⚡ Aplicar a seleccionados</button>
+        <input type="date" id="deBulkDate" class="de-bulk-date">
+      </div>
+    </div>
+
+    <div class="date-editor-body">
+      <table class="de-table" id="deTable">
+        <thead>
+          <tr>
+            <th class="de-col-check"><input type="checkbox" id="deSelectAll"></th>
+            <th>Núm. Factura</th>
+            <th>Tipo</th>
+            <th>Consec.</th>
+            <th>Campo</th>
+            <th>Código / Dx</th>
+            <th>Nombre tecnología</th>
+            <th>Cant.</th>
+            <th>Fecha original</th>
+            <th>Nueva fecha</th>
+            <th>Hora (preservada)</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="deTableBody"></tbody>
+      </table>
+      <div id="deEmptyState" class="de-empty-state" style="display:none">
+        <div class="icon">📭</div>
+        <p>No hay filas que coincidan con los filtros actuales.</p>
+      </div>
+    </div>
+
+    <div class="date-editor-footer">
+      <div id="deStats" class="de-stats">-</div>
+      <div class="de-footer-actions">
+        <button class="btn btn-sm" id="btnDeRevertAll" style="background:var(--surface2);color:var(--text);border:1px solid var(--border)">↩ Revertir todas las fechas</button>
+        <button class="btn btn-primary btn-sm" id="btnDeApplyClose">✓ Aplicar cambios y cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-header-top">
+        <span>Archivos cargados</span>
+        <span class="file-sel-count" id="fileSelCount" title="Archivos seleccionados para Descargar todos (7z)"></span>
+      </div>
+      <div class="file-select-filters">
+        <button class="file-filter-btn" id="btnFileSelAll" title="Selecciona todos los archivos para Descargar todos (7z). Si ya están todos seleccionados, limpia la selección.">Seleccionar todos</button>
+        <button class="file-filter-btn" id="btnFileSelMod" title="Selecciona únicamente los archivos con estado Modificado">Seleccionar modificados</button>
+      </div>
+    </div>
+    <div class="file-list" id="fileList"></div>
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".json" multiple>
+      <div class="drop-zone-icon">📂</div>
+      <p>Arrastra archivos JSON aquí<br>o <span>haz clic para seleccionar</span></p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainArea">
+    <div class="empty-state" id="emptyState">
+      <div class="icon">🗂️</div>
+      <h2>Ningún archivo cargado</h2>
+      <p>Carga uno o más archivos RIPS JSON desde el panel izquierdo para comenzar a editar los números de autorización.</p>
+    </div>
+  </main>
+
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// Estado
+const state = {
+  files: {},          // filename -> { raw: Object, rows: [], modified: bool, persistentChanges: bool, name: string }
+  activeFile: null,
+  editingRow: null,   // { fileKey, tipo, idx }
+  selectedRows: new Set(),
+  selectedFiles: new Set(), // claves de archivos marcados para "Descargar todos (7z)"
+  filter: { tipo: 'all', search: '', fechaDesde: '', fechaHasta: '' }
+};
+
+// Utilidades
+function getServiceCode(item, tipo) {
+  if (tipo === 'consultas')       return item.codConsulta || '';
+  if (tipo === 'procedimientos')  return item.codProcedimiento || '';
+  if (tipo === 'medicamentos')    return item.codTecnologiaSalud || '';
+  if (tipo === 'otrosServicios')  return item.codTecnologiaSalud || '';
+  if (tipo === 'hospitalizacion') return item.codDiagnosticoPrincipal || '';
+  if (tipo === 'urgencias')       return item.codDiagnosticoPrincipal || '';
+  return '';
+}
+
+function getServiceName(item, tipo) {
+  // Solo otrosServicios muestra nomTecnologiaSalud.
+  if (tipo === 'otrosServicios') {
+    return item.nomTecnologiaSalud || '-';
+  }
+  return '-';
+}
+
+function getDate(item, tipo) {
+  const raw = item.fechaInicioAtencion
+    || item.fechaDispensAdmon
+    || item.fechaSuministroTecnologia
+    || '';
+  if (!raw) return '-';
+  // Extrae solo la parte de fecha YYYY-MM-DD
+  return raw.toString().trim().split(/[T\s]/)[0];
+}
+
+function extractDatesFromFile(f) {
+  // Devuelve las fechas únicas ordenadas del archivo activo
+  const dates = new Set();
+  (f?.rows || []).forEach(r => { if (r.fecha && r.fecha !== '-') dates.add(r.fecha); });
+  return [...dates].sort();
+}
+
+// Extrae el rango {min, max} de fechas presentes en el archivo.
+function getFileDateRange(fileRaw) {
+  const FIELDS = ['fechaInicioAtencion', 'fechaEgreso', 'fechaDispensAdmon', 'fechaSuministroTecnologia'];
+  const TIPOS  = ['consultas','procedimientos','medicamentos','otrosServicios','hospitalizacion','urgencias'];
+  const usuarios = fileRaw?.usuarios || [];
+  let min = null, max = null;
+  usuarios.forEach(u => {
+    const servicios = u?.servicios || {};
+    TIPOS.forEach(tipo => {
+      const items = servicios[tipo];
+      if (!Array.isArray(items)) return;
+      items.forEach(item => {
+        FIELDS.forEach(f => {
+          const v = item?.[f];
+          if (!v) return;
+          // Tomar solo la parte YYYY-MM-DD
+          const d = String(v).trim().split(/[T\s]/)[0];
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+          if (min === null || d < min) min = d;
+          if (max === null || d > max) max = d;
+        });
+      });
+    });
+  });
+  return { min, max };
+}
+
+function normalizeMedicamentoCodes(data) {
+  // Quita el cero a la izquierda del sufijo tras el último "-" en
+  // codTecnologiaSalud de medicamentos, solo cuando el sufijo es exactamente
+  // de dos caracteres y empieza con "0" seguido de un dígito.
+  let changed = 0;
+  const usuarios = data?.usuarios || [];
+  usuarios.forEach(u => {
+    const meds = u?.servicios?.medicamentos || [];
+    meds.forEach(m => {
+      if (typeof m.codTecnologiaSalud === 'string') {
+        const code = m.codTecnologiaSalud;
+        const dash = code.lastIndexOf('-');
+        if (dash !== -1) {
+          const suffix = code.slice(dash + 1);
+          if (/^0[0-9]$/.test(suffix)) {
+            m.codTecnologiaSalud = code.slice(0, dash + 1) + suffix.slice(1);
+            changed++;
+          }
+        }
+      }
+    });
+  });
+  return changed;
+}
+
+function buildRows(data) {
+  const rows = [];
+  const servicios = data?.usuarios?.[0]?.servicios || {};
+  const numFacturaGlobal = data?.numFactura || data?.factura?.numFactura || data?.encabezado?.numFactura || '';
+  const tiposList = ['consultas','procedimientos','medicamentos','otrosServicios','hospitalizacion','urgencias'];
+  tiposList.forEach(tipo => {
+    (servicios[tipo] || []).forEach((item, idx) => {
+      if ('numAutorizacion' in item) {
+        let cantidad = '';
+        if (tipo === 'medicamentos') cantidad = item.cantidadMedicamento ?? '';
+        else if (tipo === 'otrosServicios') cantidad = item.cantidadOS ?? '';
+        rows.push({
+          tipo,
+          idx,
+          original: item.numAutorizacion,
+          current: item.numAutorizacion,
+          fecha: getDate(item, tipo),
+          codigo: getServiceCode(item, tipo),
+          nombre: getServiceName(item, tipo),
+          cantidad,
+          consecutivo: item.consecutivo,
+          numFactura: item.numFactura || numFacturaGlobal || '-',
+        });
+      }
+    });
+  });
+  return rows;
+}
+
+function getFilename(key) {
+  return state.files[key]?.name || key;
+}
+
+// Carga de archivos
+function loadFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const raw = JSON.parse(e.target.result);
+      const key = file.name;
+      const medNorm = normalizeMedicamentoCodes(raw);
+      const rows = buildRows(raw);
+      // persistentChanges: cambios que viven en el raw y no en rows (normalización
+      // de medicamentos, fechas, NA), para no perder el estado Modificado al
+      // recalcularlo desde rows.
+      state.files[key] = { raw, rows, modified: medNorm > 0, persistentChanges: medNorm > 0, name: file.name };
+      state.selectedFiles.add(key); // todo archivo nuevo queda marcado para el 7z
+      if (!state.activeFile) state.activeFile = key;
+      renderSidebar();
+      renderMain();
+      if (medNorm > 0) {
+        toast(`✓ ${file.name} cargado: ${rows.length} registros · ${medNorm} código(s) de medicamento normalizados`);
+      } else {
+        toast(`✓ ${file.name} cargado: ${rows.length} registros con autorización`);
+      }
+    } catch(err) {
+      toast(`Error al parsear ${file.name}: ${err.message}`, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Sidebar
+function renderSidebar() {
+  const list = document.getElementById('fileList');
+  list.innerHTML = '';
+  const keys = Object.keys(state.files);
+
+  // Limpiar selecciones de claves que ya no existen (defensivo)
+  [...state.selectedFiles].forEach(k => { if (!state.files[k]) state.selectedFiles.delete(k); });
+
+  if (keys.length === 0) {
+    list.innerHTML = '<div style="padding:16px;font-size:12px;color:var(--text3);text-align:center">Sin archivos</div>';
+    updateFileSelectionUI();
+    return;
+  }
+
+  keys.forEach(key => {
+    const f = state.files[key];
+    const item = document.createElement('div');
+    item.className = 'file-item' + (state.activeFile === key ? ' active' : '');
+    item.innerHTML = `
+      <div class="file-item-row">
+        <input type="checkbox" class="file-check" data-key="${escapeHtmlAttr(key)}" title="Incluir en Descargar todos (7z)" ${state.selectedFiles.has(key) ? 'checked' : ''}>
+        <div style="flex:1;min-width:0">
+          <div class="file-item-name">${escapeHtml(f.name)}</div>
+          <div class="file-item-meta">
+            <span>${f.rows.length} reg.</span>
+            ${f.modified ? '<span class="badge badge-modified">● Modificado</span>' : '<span class="badge">Sin cambios</span>'}
+          </div>
+        </div>
+      </div>
+    `;
+    item.addEventListener('click', () => {
+      state.activeFile = key;
+      state.editingRow = null;
+      state.selectedRows.clear();
+      renderSidebar();
+      renderMain();
+    });
+    const cb = item.querySelector('.file-check');
+    // El clic en la casilla no debe cambiar el archivo activo
+    cb.addEventListener('click', e => e.stopPropagation());
+    cb.addEventListener('change', e => {
+      if (e.target.checked) state.selectedFiles.add(key);
+      else state.selectedFiles.delete(key);
+      updateFileSelectionUI();
+    });
+    list.appendChild(item);
+  });
+
+  // Habilitar botones si hay archivos cargados
+  const hasFiles = !!Object.keys(state.files).length;
+  document.getElementById('btnExportNullsCsv').disabled = !hasFiles;
+  document.getElementById('btnFillNullsMode').disabled = !hasFiles;
+  document.getElementById('btnApplyNA').disabled = !hasFiles;
+  document.getElementById('btnRemoveNA').disabled = !hasFiles;
+  updateFileSelectionUI();
+}
+
+// Actualiza el contador de seleccionados y el estado del botón Descargar todos (7z)
+function updateFileSelectionUI() {
+  const total = Object.keys(state.files).length;
+  const sel = state.selectedFiles.size;
+  const counter = document.getElementById('fileSelCount');
+  if (counter) counter.textContent = total ? `${sel}/${total} sel. 7z` : '';
+  const btn = document.getElementById('btnExportAll');
+  if (btn) btn.disabled = total === 0 || sel === 0;
+}
+
+// Tabla principal
+// Devuelve las filas que cumplen los filtros activos.
+function getFilteredRows() {
+  const f = state.files[state.activeFile];
+  if (!f) return [];
+  const { tipo: filterTipo, search, fechaDesde, fechaHasta } = state.filter;
+  let rows = f.rows;
+  if (filterTipo !== 'all') rows = rows.filter(r => r.tipo === filterTipo);
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    rows = rows.filter(r =>
+      (r.current || '').toLowerCase().includes(q) ||
+      (r.codigo || '').toLowerCase().includes(q) ||
+      (r.nombre || '').toLowerCase().includes(q) ||
+      (r.fecha || '').includes(q) ||
+      (r.numFactura || '').toLowerCase().includes(q)
+    );
+  }
+  if (fechaDesde) rows = rows.filter(r => r.fecha && r.fecha !== '-' && r.fecha >= fechaDesde);
+  if (fechaHasta) rows = rows.filter(r => r.fecha && r.fecha !== '-' && r.fecha <= fechaHasta);
+  return rows;
+}
+
+function renderMain() {
+  const main = document.getElementById('mainArea');
+
+  if (!state.activeFile || !state.files[state.activeFile]) {
+    main.innerHTML = '';
+    main.appendChild(document.getElementById('emptyState') || createEmptyState());
+    return;
+  }
+
+  const f = state.files[state.activeFile];
+  const { tipo: filterTipo, search, fechaDesde, fechaHasta } = state.filter;
+
+  let rows = f.rows;
+  if (filterTipo !== 'all') rows = rows.filter(r => r.tipo === filterTipo);
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    rows = rows.filter(r =>
+      (r.current || '').toLowerCase().includes(q) ||
+      (r.codigo || '').toLowerCase().includes(q) ||
+      (r.nombre || '').toLowerCase().includes(q) ||
+      (r.fecha || '').includes(q) ||
+      (r.numFactura || '').toLowerCase().includes(q)
+    );
+  }
+  if (fechaDesde) rows = rows.filter(r => r.fecha && r.fecha !== '-' && r.fecha >= fechaDesde);
+  if (fechaHasta) rows = rows.filter(r => r.fecha && r.fecha !== '-' && r.fecha <= fechaHasta);
+
+  const modCount = f.rows.filter(r => r.current !== r.original).length;
+  const fileRange = getFileDateRange(f.raw);
+  const rangeLabel = (fileRange.min && fileRange.max)
+    ? `<span style="margin-left:10px;padding-left:10px;border-left:1px solid var(--border);color:var(--text2);font-size:12px">📅 <b style="color:var(--text)">${fileRange.min}</b> → <b style="color:var(--text)">${fileRange.max}</b></span>`
+    : '';
+
+  main.innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label style="font-size:12px;color:var(--text3)">Tipo:</label>
+        <select id="filterTipo">
+          <option value="all">Todos los servicios</option>
+          <option value="consultas">Consultas</option>
+          <option value="procedimientos">Procedimientos</option>
+          <option value="medicamentos">Medicamentos</option>
+          <option value="otrosServicios">Otros Servicios</option>
+          <option value="hospitalizacion">Hospitalización</option>
+          <option value="urgencias">Urgencias</option>
+        </select>
+      </div>
+      <div class="toolbar-group">
+        <label style="font-size:12px;color:var(--text3)">📅 Rango:</label>
+        <input type="text" id="rangoFecha" placeholder="Filtrar por rango de fechas" readonly>
+        <button id="btnClearDates" title="Limpiar fechas" style="background:none;border:1px solid var(--border);color:var(--text3);border-radius:4px;padding:4px 7px;font-size:11px;cursor:pointer;font-family:var(--sans);">✕</button>
+      </div>
+      <div class="toolbar-sep"></div>
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Buscar por código, nombre, fecha..." value="${search}">
+      </div>
+      <div class="toolbar-sep"></div>
+      <button class="btn btn-outline btn-sm" id="btnSelectAll">Seleccionar vista</button>
+      <button class="btn btn-outline btn-sm" id="btnClearSel">Limpiar selección</button>
+      <div class="stats-bar">
+        <b>${rows.length}</b> mostrados · <b>${f.rows.length}</b> total · <b style="color:var(--warn)">${modCount}</b> modificados${rangeLabel}
+      </div>
+      <button class="btn btn-success btn-sm" id="btnDownload">⬇ Descargar JSON</button>
+    </div>
+
+    <div class="bulk-panel" id="bulkPanel">
+      <span class="bulk-count" id="bulkCount">0 filas seleccionadas</span>
+      <label>Reemplazar autorización:</label>
+      <input type="text" id="bulkInput" placeholder="Nuevo número..." />
+      <button class="btn btn-primary btn-sm" id="btnBulkApply">Aplicar a selección</button>
+      <button class="btn btn-outline btn-sm" id="btnBulkReset">Revertir selección</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px"><input type="checkbox" id="checkAll" title="Seleccionar/deseleccionar todo"></th>
+            <th>#</th>
+            <th>Tipo</th>
+            <th>Fecha</th>
+            <th>Núm. Factura</th>
+            <th>Código Servicio</th>
+            <th style="width:50px">Cant.</th>
+            <th>Nombre / Diagnóstico</th>
+            <th>Núm. Autorización</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  `;
+
+  // Restaurar filtro
+  document.getElementById('filterTipo').value = filterTipo;
+
+  // Inicializar Flatpickr
+  flatpickr("#rangoFecha", {
+    mode: "range",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d-m-Y",
+    allowInput: false,
+    locale: "es",
+    defaultDate: [state.filter.fechaDesde || null, state.filter.fechaHasta || null].filter(Boolean),
+    onChange: function(selectedDates) {
+      if (selectedDates.length === 2) {
+        state.filter.fechaDesde = selectedDates[0].toISOString().split('T')[0];
+        state.filter.fechaHasta = selectedDates[1].toISOString().split('T')[0];
+      } else {
+        state.filter.fechaDesde = '';
+        state.filter.fechaHasta = '';
+      }
+      state.selectedRows.clear();
+      renderMain();
+    }
+  });
+
+  // Eventos del toolbar
+  document.getElementById('filterTipo').addEventListener('change', e => {
+    state.filter.tipo = e.target.value;
+    state.selectedRows.clear();
+    renderMain();
+  });
+  document.getElementById('btnClearDates').addEventListener('click', () => {
+    state.filter.fechaDesde = '';
+    state.filter.fechaHasta = '';
+    state.selectedRows.clear();
+    renderMain();
+  });
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.filter.search = e.target.value;
+    // Re-filtrar y re-render de filas sin perder foco
+    const fCurrent = state.files[state.activeFile];
+    const { tipo: ft, search: fs, fechaDesde: fd, fechaHasta: fh } = state.filter;
+    let filteredRows = fCurrent.rows;
+    if (ft !== 'all') filteredRows = filteredRows.filter(r => r.tipo === ft);
+    if (fs.trim()) {
+      const q = fs.toLowerCase();
+      filteredRows = filteredRows.filter(r =>
+        (r.current || '').toLowerCase().includes(q) ||
+        (r.codigo || '').toLowerCase().includes(q) ||
+        (r.nombre || '').toLowerCase().includes(q) ||
+        (r.fecha || '').includes(q) ||
+        (r.numFactura || '').toLowerCase().includes(q)
+      );
+    }
+    if (fd) filteredRows = filteredRows.filter(r => r.fecha && r.fecha !== '-' && r.fecha >= fd);
+    if (fh) filteredRows = filteredRows.filter(r => r.fecha && r.fecha !== '-' && r.fecha <= fh);
+    const modCount = fCurrent.rows.filter(r => r.current !== r.original).length;
+    const statsBar = document.querySelector('.stats-bar');
+    if (statsBar) statsBar.innerHTML = `<b>${filteredRows.length}</b> mostrados · <b>${fCurrent.rows.length}</b> total · <b style="color:var(--warn)">${modCount}</b> modificados`;
+    renderRows(filteredRows, fCurrent);
+    updateBulkPanel();
+  });
+  document.getElementById('btnSelectAll').addEventListener('click', () => {
+    state.selectedRows.clear();
+    const visibleRows = getFilteredRows();
+    visibleRows.forEach(r => state.selectedRows.add(`${r.tipo}__${r.idx}`));
+    renderMain();
+  });
+  document.getElementById('btnClearSel').addEventListener('click', () => {
+    state.selectedRows.clear();
+    renderMain();
+  });
+  document.getElementById('btnDownload').addEventListener('click', () => downloadFile(state.activeFile));
+  document.getElementById('checkAll').addEventListener('change', e => {
+    state.selectedRows.clear();
+    if (e.target.checked) {
+      const visibleRows = getFilteredRows();
+      visibleRows.forEach(r => state.selectedRows.add(`${r.tipo}__${r.idx}`));
+    }
+    renderMain();
+  });
+  document.getElementById('btnBulkApply').addEventListener('click', bulkApply);
+  document.getElementById('btnBulkReset').addEventListener('click', bulkReset);
+
+  // Render de filas
+  renderRows(rows, f);
+  updateBulkPanel();
+}
+
+function renderRows(rows, f) {
+  const tbody = document.getElementById('tableBody');
+  if (!tbody) return;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">Sin resultados para los filtros aplicados</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = '';
+
+  rows.forEach((row, i) => {
+    const key = `${row.tipo}__${row.idx}`;
+    const isEditing = state.editingRow && state.editingRow.key === key;
+    const isModified = row.current !== row.original;
+    const isSelected = state.selectedRows.has(key);
+
+    const tr = document.createElement('tr');
+    if (isModified) tr.classList.add('modified');
+
+    let authCell;
+    if (isEditing) {
+      authCell = `
+        <div class="auth-cell">
+          <input class="auth-input" id="editInput_${i}" type="text" value="${row.current == null ? '' : escapeHtmlAttr(String(row.current))}" autocomplete="off">
+          <button class="save-btn" onclick="saveEdit('${key}', ${i})">✓</button>
+          <button class="cancel-btn" onclick="cancelEdit()">✕</button>
+        </div>`;
+    } else {
+      const renderVal = v => v == null
+        ? '<span style="color:var(--text3);font-style:italic">(null)</span>'
+        : escapeHtml(String(v));
+      if (isModified) {
+        authCell = `
+          <div class="auth-cell">
+            <div>
+              <div class="auth-display original">${renderVal(row.original)}</div>
+              <div class="auth-display new">${renderVal(row.current)}</div>
+            </div>
+          </div>`;
+      } else {
+        authCell = `
+          <div class="auth-cell">
+            <div class="auth-display">${renderVal(row.current)}</div>
+          </div>`;
+      }
+    }
+
+    tr.innerHTML = `
+      <td><input type="checkbox" class="row-check" data-key="${key}" ${isSelected ? 'checked' : ''}></td>
+      <td class="mono" style="color:var(--text3)">${row.consecutivo ?? i+1}</td>
+      <td><span class="tipo-pill tipo-${row.tipo}">${labelTipo(row.tipo)}</span></td>
+      <td class="mono" style="font-size:11px">${row.fecha}</td>
+      <td class="mono" style="font-size:11px">${row.numFactura}</td>
+      <td class="mono" style="font-size:11px">${row.codigo}</td>
+      <td class="mono" style="font-size:11px;text-align:center;color:var(--text2)">${row.cantidad !== '' && row.cantidad != null ? row.cantidad : ''}</td>
+      <td style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${row.nombre}">${row.nombre}</td>
+      <td>${authCell}</td>
+      <td>
+        ${isEditing
+          ? ''
+          : `<button class="edit-btn" onclick="startEdit('${key}', ${i})">${isModified ? '✏ Editar' : '✏ Editar'}</button>
+             <button class="clear-btn" style="margin-left:4px" onclick="clearAuth('${key}')" title="Reemplazar autorización por null">∅ Vaciar</button>
+             ${isModified ? `<button class="edit-btn" style="margin-left:4px" onclick="revertRow('${key}')">↩ Revertir</button>` : ''}`
+        }
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+
+    if (isEditing) {
+      setTimeout(() => {
+        const inp = document.getElementById(`editInput_${i}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }, 0);
+    }
+  });
+
+  // Checkboxes
+  tbody.querySelectorAll('.row-check').forEach(cb => {
+    cb.addEventListener('change', e => {
+      const k = e.target.dataset.key;
+      if (e.target.checked) state.selectedRows.add(k);
+      else state.selectedRows.delete(k);
+      updateBulkPanel();
+    });
+  });
+
+  // Tecla Enter en input de edición
+  tbody.querySelectorAll('.auth-input').forEach((inp, i) => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const k = inp.closest('tr') ? inp.id.replace('editInput_', '') : null;
+        if (state.editingRow) saveEdit(state.editingRow.key, parseInt(inp.id.split('_')[1]));
+      }
+      if (e.key === 'Escape') cancelEdit();
+    });
+  });
+}
+
+function labelTipo(tipo) {
+  const map = {
+    consultas: 'Consulta',
+    procedimientos: 'Procedimiento',
+    medicamentos: 'Medicamento',
+    otrosServicios: 'Otro Servicio',
+    hospitalizacion: 'Hospitalización',
+    urgencias: 'Urgencia',
+  };
+  return map[tipo] || tipo;
+}
+
+// Lógica de edición
+function startEdit(key, visibleIdx) {
+  state.editingRow = { key };
+  renderMain();
+}
+
+function saveEdit(key, visibleIdx) {
+  const inp = document.getElementById(`editInput_${visibleIdx}`);
+  if (!inp) return;
+  const newVal = inp.value.trim();
+  applyChange(key, newVal);
+  state.editingRow = null;
+  renderMain();
+  toast('✓ Autorización actualizada');
+}
+
+function cancelEdit() {
+  state.editingRow = null;
+  renderMain();
+}
+
+function revertRow(key) {
+  const f = state.files[state.activeFile];
+  const [tipo, idxStr] = key.split('__');
+  const idx = parseInt(idxStr);
+  const row = f.rows.find(r => r.tipo === tipo && r.idx === idx);
+  if (row) {
+    row.current = row.original;
+    // Sincronizar raw
+    syncRaw(f, tipo, idx, row.original);
+    f.modified = f.rows.some(r => r.current !== r.original) || !!f.persistentChanges;
+    renderSidebar();
+    renderMain();
+  }
+}
+
+function applyChange(key, newVal) {
+  const f = state.files[state.activeFile];
+  const [tipo, idxStr] = key.split('__');
+  const idx = parseInt(idxStr);
+  const row = f.rows.find(r => r.tipo === tipo && r.idx === idx);
+  if (row) {
+    row.current = newVal;
+    syncRaw(f, tipo, idx, newVal);
+    f.modified = true;
+    renderSidebar();
+  }
+}
+
+// Reemplaza la autorización por null real (no la cadena "null"), permitiendo
+// dejar el campo vacío en el JSON exportado. JSON.stringify serializa null
+// nativamente sin comillas, garantizando integridad del formato RIPS.
+function clearAuth(key) {
+  const f = state.files[state.activeFile];
+  if (!f) return;
+  const [tipo, idxStr] = key.split('__');
+  const idx = parseInt(idxStr);
+  const row = f.rows.find(r => r.tipo === tipo && r.idx === idx);
+  if (!row) return;
+  if (row.current === null) {
+    toast('La autorización ya está vacía', 'warn');
+    return;
+  }
+  row.current = null;
+  syncRaw(f, tipo, idx, null);
+  f.modified = f.rows.some(r => r.current !== r.original) || !!f.persistentChanges;
+  renderSidebar();
+  renderMain();
+  toast('∅ Autorización vaciada (null)');
+}
+
+function syncRaw(f, tipo, idx, newVal) {
+  const servicios = f.raw?.usuarios?.[0]?.servicios;
+  if (servicios && servicios[tipo] && servicios[tipo][idx]) {
+    servicios[tipo][idx].numAutorizacion = newVal;
+  }
+}
+
+// Operaciones en lote
+function updateBulkPanel() {
+  const panel = document.getElementById('bulkPanel');
+  const countEl = document.getElementById('bulkCount');
+  if (!panel) return;
+  const n = state.selectedRows.size;
+  if (n > 0) {
+    panel.classList.add('visible');
+    countEl.textContent = `${n} fila${n !== 1 ? 's' : ''} seleccionada${n !== 1 ? 's' : ''}`;
+  } else {
+    panel.classList.remove('visible');
+  }
+}
+
+function bulkApply() {
+  const newVal = document.getElementById('bulkInput')?.value.trim();
+  if (!newVal) { toast('Ingresa un número de autorización', 'warn'); return; }
+  let count = 0;
+  state.selectedRows.forEach(key => {
+    applyChange(key, newVal);
+    count++;
+  });
+  state.selectedRows.clear();
+  renderSidebar();
+  renderMain();
+  toast(`✓ ${count} registros actualizados con "${newVal}"`);
+}
+
+function bulkReset() {
+  let count = 0;
+  const f = state.files[state.activeFile];
+  state.selectedRows.forEach(key => {
+    const [tipo, idxStr] = key.split('__');
+    const idx = parseInt(idxStr);
+    const row = f.rows.find(r => r.tipo === tipo && r.idx === idx);
+    if (row) {
+      row.current = row.original;
+      syncRaw(f, tipo, idx, row.original);
+      count++;
+    }
+  });
+  f.modified = f.rows.some(r => r.current !== r.original) || !!f.persistentChanges;
+  state.selectedRows.clear();
+  renderSidebar();
+  renderMain();
+  toast(`↩ ${count} registros revertidos a valor original`);
+}
+
+// Descarga
+function downloadFile(key) {
+  const f = state.files[key];
+  if (!f) return;
+  const json = JSON.stringify(f.raw, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.name.replace('.json', '_corregido.json');
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`⬇ Descargando ${a.download}`);
+}
+
+// Genera un CSV de alertas recorriendo la totalidad de archivos JSON cargados.
+// Columnas: numFactura, nodo, consecutivo, observacion.
+//
+// Tipos de alertas:
+//   1. Autorización null  → observación: "Número de autorización null por favor revisar"
+//   2. codTecnologiaSalud == "601T01" o "601T02" en otrosServicios
+//      → observación: "revisar que contenga soporte TAP según lo descrito en la res 2284 de 2023"
+//   3. Nodo urgencias con diferencia > 48 horas entre fechaInicioAtencion y fechaEgreso
+//      → observación: "revisar nodo urgencias superior a las 48 horas"
+function exportAlertsCsv() {
+  const keys = Object.keys(state.files);
+  if (!keys.length) {
+    toast('No hay archivos cargados', 'warn');
+    return;
+  }
+
+  const sep = ';';
+  const header = ['numFactura', 'nodo', 'consecutivo', 'observacion'].join(sep);
+  const lines = [header];
+
+  const labelNodo = {
+    consultas: 'Consultas',
+    procedimientos: 'Procedimientos',
+    medicamentos: 'Medicamentos',
+    otrosServicios: 'Otros Servicios',
+    hospitalizacion: 'Hospitalizacion',
+    urgencias: 'Urgencias',
+  };
+
+  const TAP_CODES = new Set(['601T01', '601T02']);
+  const UMBRAL_URGENCIAS_MS = 48 * 60 * 60 * 1000; // 48 horas
+
+  // Sanitiza un valor para una celda CSV: quita ; \r \n
+  const cell = v => String(v == null ? '-' : v).replace(/[;\r\n]+/g, ' ').trim() || '-';
+
+  // Convierte "YYYY-MM-DD HH:mm" (o con 'T', o solo fecha) a Date válida o null
+  const parseRipsDate = raw => {
+    if (raw == null || raw === '') return null;
+    const s = String(raw).trim();
+    // Acepta "YYYY-MM-DD HH:mm[:ss]" o "YYYY-MM-DDTHH:mm[:ss]" o "YYYY-MM-DD"
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (!m) return null;
+    const [_, y, mo, d, hh, mi, ss] = m;
+    const dt = new Date(+y, +mo - 1, +d, +(hh || 0), +(mi || 0), +(ss || 0));
+    return isNaN(dt.getTime()) ? null : dt;
+  };
+
+  let countNulls = 0;
+  let countTap = 0;
+  let countUrg = 0;
+
+  keys.forEach(key => {
+    const f = state.files[key];
+    if (!f || !f.raw) return;
+
+    // numFactura del archivo (fallback cadena idéntica a buildRows)
+    const numFacturaGlobal = f.raw.numFactura
+      || f.raw.factura?.numFactura
+      || f.raw.encabezado?.numFactura
+      || '';
+
+    // --- Alerta 1: autorizaciones null (desde state.rows, ya calculado) ---
+    f.rows.forEach(row => {
+      if (row.current !== null) return;
+      lines.push([
+        cell(row.numFactura),
+        cell(labelNodo[row.tipo] || row.tipo),
+        cell(row.consecutivo),
+        cell('Número de autorización null por favor revisar'),
+      ].join(sep));
+      countNulls++;
+    });
+
+    // --- Alertas 2 y 3: se leen directamente del raw ---
+    const servicios = f.raw.usuarios?.[0]?.servicios || {};
+
+    // Alerta 2: codTecnologiaSalud TAP en otrosServicios
+    const otros = Array.isArray(servicios.otrosServicios) ? servicios.otrosServicios : [];
+    otros.forEach(item => {
+      if (TAP_CODES.has(item?.codTecnologiaSalud)) {
+        lines.push([
+          cell(item.numFactura || numFacturaGlobal),
+          cell(labelNodo.otrosServicios),
+          cell(item.consecutivo),
+          cell('revisar que contenga soporte TAP segun lo descrito en la res 2284 de 2023'),
+        ].join(sep));
+        countTap++;
+      }
+    });
+
+    // Alerta 3: urgencias con diferencia > 48 horas
+    const urgencias = Array.isArray(servicios.urgencias) ? servicios.urgencias : [];
+    urgencias.forEach(item => {
+      const ini = parseRipsDate(item?.fechaInicioAtencion);
+      const fin = parseRipsDate(item?.fechaEgreso);
+      if (!ini || !fin) return;
+      const diff = fin.getTime() - ini.getTime();
+      if (diff > UMBRAL_URGENCIAS_MS) {
+        lines.push([
+          cell(item.numFactura || numFacturaGlobal),
+          cell(labelNodo.urgencias),
+          cell(item.consecutivo),
+          cell('revisar nodo urgencias superior a las 48 horas'),
+        ].join(sep));
+        countUrg++;
+      }
+    });
+  });
+
+  if (lines.length <= 1) {
+    toast('No se encontraron alertas en los archivos cargados', 'warn');
+    return;
+  }
+
+  const total = lines.length - 1;
+  const bom = '\uFEFF';
+  const csv = bom + lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const ts = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}`;
+  a.download = `RIPS_alertas_${stamp}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  console.log(`Alertas exportadas: ${total} total  ·  nulls=${countNulls}  ·  TAP=${countTap}  ·  urgencias>48h=${countUrg}`);
+  toast(`🚨 ${total} alerta${total !== 1 ? 's' : ''} exportada${total !== 1 ? 's' : ''}: ${countNulls} null · ${countTap} TAP · ${countUrg} urg>48h`);
+}
+
+document.getElementById('btnExportNullsCsv').addEventListener('click', exportAlertsCsv);
+
+// Recorre cada archivo JSON cargado y reemplaza los null de numAutorizacion
+// por el valor no-null que más se repita dentro de ese mismo archivo (moda).
+// Si un archivo no tiene ningún valor no-null, se omite (no se modifica).
+// En caso de empate entre dos o más valores, se usa el primero que alcanzó
+// el conteo máximo (comportamiento estable y determinista).
+function fillNullsWithMode() {
+  const keys = Object.keys(state.files);
+  if (!keys.length) {
+    toast('No hay archivos cargados', 'warn');
+    return;
+  }
+
+  let filesAffected = 0;
+  let filesSkipped = 0;
+  let totalReplaced = 0;
+  const summary = [];
+
+  keys.forEach(key => {
+    const f = state.files[key];
+    if (!f) return;
+
+    // Contar frecuencia de valores no-null en el archivo (usando current,
+    // que refleja el estado actual incluyendo ediciones del usuario).
+    const counts = new Map();
+    let maxCount = 0;
+    let mode = undefined;
+    f.rows.forEach(r => {
+      if (r.current === null || r.current === undefined || r.current === '') return;
+      const v = r.current;
+      const c = (counts.get(v) || 0) + 1;
+      counts.set(v, c);
+      // Preservar el primero en llegar al máximo (empate → primero)
+      if (c > maxCount) {
+        maxCount = c;
+        mode = v;
+      }
+    });
+
+    // Si no hay ningún valor no-null, saltar este archivo
+    if (mode === undefined) {
+      filesSkipped++;
+      summary.push(`• ${f.name}: sin valores no-null, omitido`);
+      return;
+    }
+
+    // Reemplazar los null por la moda
+    let replacedInFile = 0;
+    f.rows.forEach(r => {
+      if (r.current === null || r.current === undefined || r.current === '') {
+        r.current = mode;
+        syncRaw(f, r.tipo, r.idx, mode);
+        replacedInFile++;
+      }
+    });
+
+    if (replacedInFile > 0) {
+      f.modified = f.rows.some(r => r.current !== r.original) || !!f.persistentChanges;
+      filesAffected++;
+      totalReplaced += replacedInFile;
+      summary.push(`• ${f.name}: ${replacedInFile} reemplazado${replacedInFile !== 1 ? 's' : ''} con "${mode}"`);
+    }
+  });
+
+  renderSidebar();
+  renderMain();
+
+  if (totalReplaced === 0) {
+    if (filesSkipped > 0) {
+      toast(`⚠ ${filesSkipped} archivo${filesSkipped !== 1 ? 's' : ''} omitido${filesSkipped !== 1 ? 's' : ''} (sin valores no-null) y ningún null para reemplazar`, 'warn');
+    } else {
+      toast('No hay registros null para reemplazar', 'warn');
+    }
+    return;
+  }
+
+  console.log('Autocompletar nulls - resumen:\n' + summary.join('\n'));
+  const skipMsg = filesSkipped > 0 ? ` · ${filesSkipped} omitido${filesSkipped !== 1 ? 's' : ''}` : '';
+  toast(`⚡ ${totalReplaced} null${totalReplaced !== 1 ? 's' : ''} reemplazado${totalReplaced !== 1 ? 's' : ''} en ${filesAffected} archivo${filesAffected !== 1 ? 's' : ''}${skipMsg}`);
+}
+
+document.getElementById('btnFillNullsMode').addEventListener('click', fillNullsWithMode);
+
+// Botón "NA": SOLO en archivos con estado Modificado reemplaza, a nivel de
+// encabezado de la factura:
+//   "numNota": null  -> valor de "numFactura" (como cadena, p.ej. "11323405")
+//   "tipoNota": null -> constante "NA"
+// Los archivos sin estado Modificado no se tocan. Los campos que ya tienen
+// valor (distinto de null) se respetan.
+function applyNAToModified() {
+  const keys = Object.keys(state.files);
+  if (!keys.length) {
+    toast('No hay archivos cargados', 'warn');
+    return;
+  }
+
+  let filesChanged = 0;
+  let filesSkippedNoMod = 0;
+  let filesWithoutNulls = 0;
+  let filesMissingFactura = 0;
+  const summary = [];
+
+  keys.forEach(key => {
+    const f = state.files[key];
+    if (!f || !f.raw) return;
+    if (!f.modified) { filesSkippedNoMod++; return; }
+
+    const raw = f.raw;
+    const changes = [];
+    if (raw.numNota == null) {
+      const nf = raw.numFactura ?? raw.factura?.numFactura ?? raw.encabezado?.numFactura;
+      if (nf != null && String(nf).trim() !== '') {
+        raw.numNota = String(nf);
+        changes.push(`numNota → "${raw.numNota}"`);
+      } else {
+        filesMissingFactura++;
+      }
+    }
+    if (raw.tipoNota == null) {
+      raw.tipoNota = 'NA';
+      changes.push('tipoNota → "NA"');
+    }
+
+    if (changes.length) {
+      f.modified = true;
+      f.persistentChanges = true;
+      filesChanged++;
+      summary.push(`• ${f.name}: ${changes.join(' · ')}`);
+    } else {
+      filesWithoutNulls++;
+    }
+  });
+
+  renderSidebar();
+
+  if (!filesChanged) {
+    if (filesSkippedNoMod && !filesWithoutNulls) {
+      toast('Ningún archivo tiene estado Modificado: no se aplicó NA', 'warn');
+    } else {
+      toast('No hay campos numNota/tipoNota en null para reemplazar en los archivos modificados', 'warn');
+    }
+    return;
+  }
+
+  console.log('Aplicar NA - resumen:\n' + summary.join('\n'));
+  const omitMsg = filesSkippedNoMod ? ` · ${filesSkippedNoMod} sin estado Modificado (no tocados)` : '';
+  const facturaMsg = filesMissingFactura ? ` · ${filesMissingFactura} sin numFactura (numNota no asignado)` : '';
+  toast(`✓ NA aplicado a ${filesChanged} archivo${filesChanged !== 1 ? 's' : ''} modificado${filesChanged !== 1 ? 's' : ''}${omitMsg}${facturaMsg}`);
+}
+
+document.getElementById('btnApplyNA').addEventListener('click', applyNAToModified);
+
+// Botón "Quitar NA": en archivos cuyo tipoNota es exactamente "NA" elimina la
+// información de la nota, dejando "numNota": null y "tipoNota": null.
+function removeNAFromFiles() {
+  const keys = Object.keys(state.files);
+  if (!keys.length) {
+    toast('No hay archivos cargados', 'warn');
+    return;
+  }
+
+  let filesChanged = 0;
+  const summary = [];
+
+  keys.forEach(key => {
+    const f = state.files[key];
+    if (!f || !f.raw) return;
+    if (f.raw.tipoNota !== 'NA') return;
+
+    f.raw.tipoNota = null;
+    f.raw.numNota = null;
+    // El archivo queda distinto a lo cargado: conservar/marcar Modificado
+    f.modified = true;
+    f.persistentChanges = true;
+    filesChanged++;
+    summary.push(`• ${f.name}: numNota → null · tipoNota → null`);
+  });
+
+  renderSidebar();
+
+  if (!filesChanged) {
+    toast('Ningún archivo tiene tipoNota = "NA" para quitar', 'warn');
+    return;
+  }
+
+  console.log('Quitar NA - resumen:\n' + summary.join('\n'));
+  toast(`✓ NA eliminado en ${filesChanged} archivo${filesChanged !== 1 ? 's' : ''} (numNota y tipoNota en null)`);
+}
+
+document.getElementById('btnRemoveNA').addEventListener('click', removeNAFromFiles);
+
+// Filtros de selección de archivos (sidebar) enlazados a "Descargar todos (7z)"
+document.getElementById('btnFileSelAll').addEventListener('click', () => {
+  const keys = Object.keys(state.files);
+  if (!keys.length) {
+    toast('No hay archivos cargados', 'warn');
+    return;
+  }
+  const allSelected = keys.every(k => state.selectedFiles.has(k));
+  if (allSelected) {
+    state.selectedFiles.clear();
+    renderSidebar();
+    toast('Selección limpiada: 0 archivos para el 7z');
+  } else {
+    keys.forEach(k => state.selectedFiles.add(k));
+    renderSidebar();
+    toast(`✓ ${keys.length} archivo${keys.length !== 1 ? 's' : ''} seleccionado${keys.length !== 1 ? 's' : ''} para el 7z`);
+  }
+});
+
+document.getElementById('btnFileSelMod').addEventListener('click', () => {
+  const keys = Object.keys(state.files);
+  if (!keys.length) {
+    toast('No hay archivos cargados', 'warn');
+    return;
+  }
+  state.selectedFiles.clear();
+  const modKeys = keys.filter(k => state.files[k].modified);
+  modKeys.forEach(k => state.selectedFiles.add(k));
+  renderSidebar();
+  if (modKeys.length) {
+    toast(`✓ ${modKeys.length} archivo${modKeys.length !== 1 ? 's' : ''} modificado${modKeys.length !== 1 ? 's' : ''} seleccionado${modKeys.length !== 1 ? 's' : ''} para el 7z`);
+  } else {
+    toast('No hay archivos con estado Modificado', 'warn');
+  }
+});
+
+// Descarga los archivos seleccionados en un único 7z, conservando el nombre
+// original (sin sufijo _corregido). Usa 7z-wasm (7-Zip 24.09 compilado a WebAssembly)
+// para generar un archivo .7z real con compresión LZMA2, evitando que el
+// navegador marque los JSON descomprimidos como sospechosos.
+//
+// La librería WASM se carga la primera vez que se usa y se cachea para
+// reutilizar en descargas posteriores. Si la red bloquea el CDN, se notifica
+// al usuario.
+let _sevenZipInstance = null;
+let _sevenZipLoading = null;
+
+async function get7zInstance() {
+  if (_sevenZipInstance) return _sevenZipInstance;
+  if (_sevenZipLoading) return _sevenZipLoading;
+
+  _sevenZipLoading = (async () => {
+    // Esperar hasta que el script defer haya expuesto SevenZip globalmente.
+    // En la mayoría de los casos ya está listo cuando se hace clic; este
+    // bucle es un seguro contra clics ultra-tempranos.
+    const t0 = Date.now();
+    while (typeof SevenZip === 'undefined') {
+      if (Date.now() - t0 > 15000) {
+        throw new Error('No se pudo cargar 7z-wasm desde el CDN (timeout)');
+      }
+      await new Promise(r => setTimeout(r, 100));
+    }
+    _sevenZipInstance = await SevenZip();
+    return _sevenZipInstance;
+  })();
+
+  try {
+    return await _sevenZipLoading;
+  } finally {
+    _sevenZipLoading = null;
+  }
+}
+
+async function downloadAllAs7z() {
+  // Solo se incluyen los archivos marcados con la casilla de selección del
+  // panel "Archivos cargados" (enlazada a este botón).
+  const keys = Object.keys(state.files).filter(k => state.selectedFiles.has(k));
+  if (!keys.length) {
+    toast('No hay archivos seleccionados para descargar: marca la casilla de los archivos a incluir', 'warn');
+    return;
+  }
+
+  const btn = document.getElementById('btnExportAll');
+  const origText = btn.textContent;
+  const origDisabled = btn.disabled;
+  btn.disabled = true;
+  btn.textContent = '⏳ Comprimiendo...';
+
+  try {
+    const sevenZip = await get7zInstance();
+
+    // Trabajar dentro de un directorio aislado para no colisionar con
+    // descargas anteriores (7-Zip añade en lugar de sobrescribir si el
+    // archivo destino ya existe con el mismo nombre).
+    const ts = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`;
+    const workDir = `/work_${stamp}`;
+    const archiveName = `RIPS_${stamp}.7z`;
+    const archivePath = `${workDir}/${archiveName}`;
+
+    sevenZip.FS.mkdir(workDir);
+
+    const inputPaths = [];   // rutas relativas para pasar a 7-Zip (carpeta/archivo.json)
+    const createdDirs = [];  // subdirectorios creados (para limpieza posterior)
+    const createdFiles = []; // archivos creados dentro del FS virtual (para limpieza)
+    const usedFolders = new Set();
+    keys.forEach(key => {
+      const f = state.files[key];
+      if (!f || !f.raw) return;
+      // Nombre original del archivo (sin sufijo _corregido)
+      let nombre = f.name.endsWith('.json') ? f.name : `${f.name}.json`;
+      // Nombre de la carpeta = nombre del archivo sin la extensión .json
+      let carpeta = nombre.replace(/\.json$/i, '');
+      // Evitar colisiones si dos archivos producirían la misma carpeta
+      if (usedFolders.has(carpeta)) {
+        let n = 2;
+        while (usedFolders.has(`${carpeta}_${n}`)) n++;
+        carpeta = `${carpeta}_${n}`;
+        nombre = `${carpeta}.json`;
+      }
+      usedFolders.add(carpeta);
+      const json = JSON.stringify(f.raw, null, 2);
+      const dirPath = `${workDir}/${carpeta}`;
+      const filePath = `${dirPath}/${nombre}`;
+      sevenZip.FS.mkdir(dirPath);
+      sevenZip.FS.writeFile(filePath, json);
+      createdDirs.push(dirPath);
+      createdFiles.push(filePath);
+      // Ruta relativa al workDir — 7-Zip la usa tal cual como ruta interna
+      // del archivo dentro del .7z, preservando la carpeta
+      inputPaths.push(`${carpeta}/${nombre}`);
+    });
+
+    if (!inputPaths.length) {
+      toast('No hay archivos válidos para comprimir', 'warn');
+      return;
+    }
+
+    // Cambiar al directorio de trabajo para que el 7z resultante quede ahí
+    // y las rutas internas del .7z sean relativas (carpeta/archivo.json).
+    const prevCwd = sevenZip.FS.cwd();
+    sevenZip.FS.chdir(workDir);
+
+    // Comando: a = add, -t7z = formato 7z, -m0=lzma2 = LZMA2, -mx=5 = nivel
+    // de compresión normal (balance velocidad/tamaño)
+    const exitCode = sevenZip.callMain([
+      'a', '-t7z', '-m0=lzma2', '-mx=5', archiveName, ...inputPaths,
+    ]);
+
+    // Restaurar cwd
+    sevenZip.FS.chdir(prevCwd);
+
+    if (exitCode !== 0 && exitCode !== undefined) {
+      throw new Error(`7-Zip terminó con código ${exitCode}`);
+    }
+
+    const data = sevenZip.FS.readFile(archivePath);
+    // Copiar a un Uint8Array fresco (desconectado del heap WASM) para que
+    // el Blob siga siendo válido tras limpiar el FS virtual.
+    const buf = new Uint8Array(data.length);
+    buf.set(data);
+
+    // Limpieza del FS virtual para no dejar memoria colgada entre descargas
+    try {
+      createdFiles.forEach(p => { try { sevenZip.FS.unlink(p); } catch(_){} });
+      createdDirs.forEach(d => { try { sevenZip.FS.rmdir(d); } catch(_){} });
+      sevenZip.FS.unlink(archivePath);
+      sevenZip.FS.rmdir(workDir);
+    } catch (e) {
+      // No bloquear la descarga si la limpieza falla
+      console.warn('Limpieza FS virtual:', e);
+    }
+
+    const blob = new Blob([buf], { type: 'application/x-7z-compressed' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = archiveName;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast(`⬇ Descargando ${archiveName} (${inputPaths.length} archivo${inputPaths.length !== 1 ? 's' : ''})`);
+  } catch (err) {
+    console.error('Error al generar 7z:', err);
+    toast(`Error al generar el archivo 7z: ${err.message || err}`, 'warn');
+  } finally {
+    btn.textContent = origText;
+    btn.disabled = origDisabled;
+  }
+}
+
+document.getElementById('btnExportAll').addEventListener('click', downloadAllAs7z);
+
+// Drop e input
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => {
+  [...e.target.files].forEach(loadFile);
+  fileInput.value = '';
+});
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  [...e.dataTransfer.files].filter(f => f.name.endsWith('.json')).forEach(loadFile);
+});
+
+// Toast
+function toast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const div = document.createElement('div');
+  div.className = `toast ${type !== 'success' ? type : ''}`;
+  div.textContent = msg;
+  container.appendChild(div);
+  setTimeout(() => div.remove(), 3500);
+}
+// Editor de fechas por nodo. Preserva la hora original al persistir al raw.
+
+const dateEditorState = {
+  rows: [],           // [{ fileKey, numFactura, tipo, idx, field, consecutivo, codigo, originalFull, originalDate, originalTime, currentDate, modified, invalid }]
+  filter: { fileKey: 'all', tipo: 'all', search: '', fechaDesde: '', fechaHasta: '' },
+  selected: new Set(),
+};
+
+// Mapping: nodo -> lista de campos de fecha presentes en ese nodo
+const DATE_FIELDS_BY_TIPO = {
+  consultas:       ['fechaInicioAtencion'],
+  procedimientos:  ['fechaInicioAtencion'],
+  medicamentos:    ['fechaDispensAdmon'],
+  otrosServicios:  ['fechaSuministroTecnologia'],
+  hospitalizacion: ['fechaInicioAtencion', 'fechaEgreso'],
+  urgencias:       ['fechaInicioAtencion', 'fechaEgreso'],
+};
+
+// Separa "YYYY-MM-DD HH:mm" en { date, time }.
+function splitDateTime(raw) {
+  if (raw == null) return { date: '', time: '' };
+  const s = String(raw).trim();
+  if (!s) return { date: '', time: '' };
+  // Soporta separadores " " o "T"
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})([ T](.+))?$/);
+  if (m) {
+    return { date: m[1], time: m[3] || '' };
+  }
+  // Fallback: split por espacio o T
+  const parts = s.split(/[ T]/);
+  return { date: parts[0] || '', time: parts.slice(1).join(' ') || '' };
+}
+
+// Reconstruye "YYYY-MM-DD HH:mm".
+function joinDateTime(date, time) {
+  if (!time) return date;
+  return `${date} ${time}`;
+}
+
+// Valida que una cadena sea una fecha YYYY-MM-DD real (no 2026-02-31).
+function isValidISODate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  if (m < 1 || m > 12) return false;
+  if (d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+// Construye el listado de filas editables a partir del state.files actual.
+// Cada campo de fecha existente genera una fila independiente.
+function buildDateEditorRows() {
+  const rows = [];
+  Object.keys(state.files).forEach(fileKey => {
+    const file = state.files[fileKey];
+    const servicios = file.raw?.usuarios?.[0]?.servicios || {};
+    const numFactura = file.raw?.numFactura || file.raw?.factura?.numFactura || file.raw?.encabezado?.numFactura || file.name || fileKey;
+    Object.keys(DATE_FIELDS_BY_TIPO).forEach(tipo => {
+      const items = servicios[tipo];
+      if (!Array.isArray(items)) return;
+      items.forEach((item, idx) => {
+        DATE_FIELDS_BY_TIPO[tipo].forEach(field => {
+          if (!(field in item)) return;
+          const rawVal = item[field];
+          if (rawVal == null || rawVal === '') return;
+          const { date, time } = splitDateTime(rawVal);
+          let cantidad = '';
+          if (tipo === 'medicamentos')        cantidad = item.cantidadMedicamento ?? '';
+          else if (tipo === 'otrosServicios') cantidad = item.cantidadOS ?? '';
+          rows.push({
+            fileKey,
+            numFactura,
+            tipo,
+            idx,
+            field,
+            consecutivo: item.consecutivo ?? '',
+            codigo: item.codConsulta || item.codProcedimiento || item.codTecnologiaSalud || item.codDiagnosticoPrincipal || '',
+            nomTecSal: item.nomTecnologiaSalud || '',
+            cantidad,
+            originalFull: String(rawVal),
+            originalDate: date,
+            originalTime: time,
+            currentDate: date, // empieza igual al original
+            modified: false,
+            invalid: false,
+          });
+        });
+      });
+    });
+  });
+  // Ordenar de la fecha más antigua a la más reciente
+  rows.sort((a, b) => (a.currentDate || '').localeCompare(b.currentDate || ''));
+  return rows;
+}
+
+// Obtiene filas filtradas por los controles actuales.
+function getDateEditorFilteredRows() {
+  const { fileKey, tipo, search, fechaDesde, fechaHasta } = dateEditorState.filter;
+  const q = (search || '').toLowerCase().trim();
+  return dateEditorState.rows.filter(r => {
+    if (fileKey !== 'all' && r.fileKey !== fileKey) return false;
+    if (tipo !== 'all' && r.tipo !== tipo) return false;
+    if (q) {
+      const hay = [r.codigo, r.consecutivo, r.originalFull, r.currentDate, r.field, r.numFactura, r.nomTecSal, r.cantidad, getFilename(r.fileKey)]
+        .map(v => String(v || '').toLowerCase()).join(' ');
+      if (!hay.includes(q)) return false;
+    }
+    // Filtro por rango de fechas (sobre la fecha actual mostrada)
+    if (fechaDesde && r.currentDate && r.currentDate < fechaDesde) return false;
+    if (fechaHasta && r.currentDate && r.currentDate > fechaHasta) return false;
+    return true;
+  });
+}
+
+// Devuelve una clave única para una fila (usada en Set de seleccionadas)
+function dateRowKey(r) {
+  return `${r.fileKey}__${r.tipo}__${r.idx}__${r.field}`;
+}
+
+// Abre el modal: reconstruye filas desde el estado actual, pobla filtros, renderiza.
+function openDateEditor() {
+  if (!Object.keys(state.files).length) {
+    toast('Primero carga uno o más archivos JSON', 'warn');
+    return;
+  }
+  dateEditorState.rows = buildDateEditorRows();
+  dateEditorState.selected.clear();
+
+  // Por defecto, el editor de fechas se posiciona en el archivo que el usuario
+  // está visualizando actualmente. Si por alguna razón no hay archivo activo,
+  // cae al último cargado.
+  const fileKeys = Object.keys(state.files);
+  const defaultFileKey = (state.activeFile && state.files[state.activeFile])
+    ? state.activeFile
+    : (fileKeys[fileKeys.length - 1] || 'all');
+
+  // Poblar select de archivos - etiqueta = numFactura (en lugar del nombre
+  // del archivo) para que el usuario identifique rápido por factura.
+  const sel = document.getElementById('deFileSelect');
+  sel.innerHTML = '<option value="all">Todos los archivos</option>' +
+    fileKeys.map(k => {
+      const nf = state.files[k]?.raw?.numFactura || state.files[k]?.name || k;
+      return `<option value="${escapeHtmlAttr(k)}">${escapeHtml(nf)}</option>`;
+    }).join('');
+  sel.value = defaultFileKey;
+
+  document.getElementById('deTipoFilter').value = 'all';
+  document.getElementById('deSearch').value = '';
+  document.getElementById('deBulkDate').value = '';
+  // Limpiar rango de fechas del editor
+  const deRangoEl = document.getElementById('deRangoFecha');
+  if (deRangoEl && deRangoEl._flatpickr) deRangoEl._flatpickr.clear();
+
+  dateEditorState.filter = { fileKey: defaultFileKey, tipo: 'all', search: '', fechaDesde: '', fechaHasta: '' };
+
+  document.getElementById('dateEditorOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+
+  // Init / re-init flatpickr para el rango de fechas del editor
+  initDateEditorRangePicker();
+
+  renderDateEditorTable();
+}
+
+function closeDateEditor() {
+  document.getElementById('dateEditorOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+function escapeHtmlAttr(str) { return escapeHtml(str); }
+
+function renderDateEditorTable() {
+  const tbody = document.getElementById('deTableBody');
+  const empty = document.getElementById('deEmptyState');
+  const rows = getDateEditorFilteredRows();
+
+  if (!rows.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    updateDateEditorStats();
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Limpiar selección de filas que ya no están visibles? No: mantener (puede estar filtrando)
+  const fragments = rows.map(r => {
+    const k = dateRowKey(r);
+    const checked = dateEditorState.selected.has(k) ? 'checked' : '';
+    const rowClass = r.invalid ? 'de-invalid' : (r.modified ? 'de-modified' : '');
+    const status = r.invalid
+      ? '<span class="de-status de-status-err">Inválida</span>'
+      : (r.modified
+          ? '<span class="de-status de-status-mod">Modificada</span>'
+          : '<span class="de-status de-status-ok">Sin cambios</span>');
+    const revertDisabled = r.modified ? '' : 'disabled';
+    const tipoLabel = tipoLabelShort(r.tipo);
+    return `
+      <tr class="${rowClass}" data-key="${escapeHtmlAttr(k)}">
+        <td class="de-col-check"><input type="checkbox" class="de-row-check" data-key="${escapeHtmlAttr(k)}" ${checked}></td>
+        <td class="de-mono" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtmlAttr(r.numFactura + ' · ' + getFilename(r.fileKey))}">${escapeHtml(r.numFactura)}</td>
+        <td><span class="de-tipo-badge de-tipo-${r.tipo}">${tipoLabel}</span></td>
+        <td class="de-mono">${escapeHtml(r.consecutivo)}</td>
+        <td class="de-mono" title="${escapeHtmlAttr(r.field)}">${escapeHtml(r.field)}</td>
+        <td class="de-mono">${escapeHtml(r.codigo || '-')}</td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtmlAttr(r.nomTecSal || '')}">${escapeHtml(r.nomTecSal || '-')}</td>
+        <td class="de-mono" style="text-align:right">${escapeHtml(r.cantidad === '' || r.cantidad == null ? '-' : r.cantidad)}</td>
+        <td class="de-mono">${escapeHtml(r.originalFull)}</td>
+        <td><input type="date" class="de-date-input ${r.invalid ? 'de-input-invalid' : ''}" data-key="${escapeHtmlAttr(k)}" value="${escapeHtmlAttr(r.currentDate)}"></td>
+        <td class="de-mono">${escapeHtml(r.originalTime || '-')}</td>
+        <td>${status}</td>
+        <td><button class="de-btn-revert" data-key="${escapeHtmlAttr(k)}" ${revertDisabled}>↩ Revertir</button></td>
+      </tr>`;
+  });
+  tbody.innerHTML = fragments.join('');
+
+  // Listeners por fila
+  tbody.querySelectorAll('.de-date-input').forEach(inp => {
+    inp.addEventListener('change', e => handleDateInputChange(e.target.dataset.key, e.target.value));
+    inp.addEventListener('input',  e => handleDateInputChange(e.target.dataset.key, e.target.value));
+  });
+  tbody.querySelectorAll('.de-row-check').forEach(cb => {
+    cb.addEventListener('change', e => {
+      const k = e.target.dataset.key;
+      if (e.target.checked) dateEditorState.selected.add(k);
+      else dateEditorState.selected.delete(k);
+      syncSelectAllCheckbox();
+      updateDateEditorStats();
+    });
+  });
+  tbody.querySelectorAll('.de-btn-revert').forEach(btn => {
+    btn.addEventListener('click', e => revertDateRow(e.target.dataset.key));
+  });
+
+  syncSelectAllCheckbox();
+  updateDateEditorStats();
+}
+
+function handleDateInputChange(key, newVal) {
+  const r = dateEditorState.rows.find(x => dateRowKey(x) === key);
+  if (!r) return;
+  const trimmed = (newVal || '').trim();
+  if (!trimmed) {
+    // vacío = tratado como inválido (no se permite borrar la fecha)
+    r.currentDate = '';
+    r.invalid = true;
+    r.modified = (r.originalDate !== '');
+  } else if (!isValidISODate(trimmed)) {
+    r.currentDate = trimmed;
+    r.invalid = true;
+    r.modified = (trimmed !== r.originalDate);
+  } else {
+    r.currentDate = trimmed;
+    r.invalid = false;
+    r.modified = (trimmed !== r.originalDate);
+  }
+  // Re-render solo la fila afectada (más eficiente que renderizar toda la tabla)
+  const tr = document.querySelector(`#deTableBody tr[data-key="${CSS.escape(key)}"]`);
+  if (tr) {
+    tr.classList.toggle('de-invalid', r.invalid);
+    tr.classList.toggle('de-modified', !r.invalid && r.modified);
+    const statusCell = tr.children[11];
+    statusCell.innerHTML = r.invalid
+      ? '<span class="de-status de-status-err">Inválida</span>'
+      : (r.modified
+          ? '<span class="de-status de-status-mod">Modificada</span>'
+          : '<span class="de-status de-status-ok">Sin cambios</span>');
+    const inp = tr.querySelector('.de-date-input');
+    if (inp) inp.classList.toggle('de-input-invalid', r.invalid);
+    const revertBtn = tr.querySelector('.de-btn-revert');
+    if (revertBtn) revertBtn.disabled = !r.modified;
+  }
+  updateDateEditorStats();
+}
+
+function revertDateRow(key) {
+  const r = dateEditorState.rows.find(x => dateRowKey(x) === key);
+  if (!r) return;
+  r.currentDate = r.originalDate;
+  r.invalid = false;
+  r.modified = false;
+  renderDateEditorTable();
+}
+
+function syncSelectAllCheckbox() {
+  const visible = getDateEditorFilteredRows();
+  const all = visible.length > 0 && visible.every(r => dateEditorState.selected.has(dateRowKey(r)));
+  const some = visible.some(r => dateEditorState.selected.has(dateRowKey(r)));
+  const cb = document.getElementById('deSelectAll');
+  if (!cb) return;
+  cb.checked = all;
+  cb.indeterminate = !all && some;
+}
+
+function updateDateEditorStats() {
+  const total = dateEditorState.rows.length;
+  const mod   = dateEditorState.rows.filter(r => r.modified && !r.invalid).length;
+  const inv   = dateEditorState.rows.filter(r => r.invalid).length;
+  const sel   = dateEditorState.selected.size;
+  const filtered = getDateEditorFilteredRows();
+  const visible = filtered.length;
+
+  // Calcular fecha mínima y máxima de las filas actualmente visibles
+  // (usando la fecha vigente = currentDate si es válida, de lo contrario la original).
+  let minD = null, maxD = null;
+  filtered.forEach(r => {
+    const d = (r.currentDate && /^\d{4}-\d{2}-\d{2}$/.test(r.currentDate)) ? r.currentDate : r.originalDate;
+    if (!d) return;
+    if (minD === null || d < minD) minD = d;
+    if (maxD === null || d > maxD) maxD = d;
+  });
+  const rangoLabel = (minD && maxD)
+    ? ` · 📅 <strong>${minD}</strong> → <strong>${maxD}</strong>`
+    : '';
+
+  const el = document.getElementById('deStats');
+  if (!el) return;
+  el.innerHTML = `<strong>${total}</strong> fila(s) con fecha editable · <strong>${visible}</strong> visibles · <strong style="color:#34d399">${mod}</strong> modificada(s) · <strong style="color:#f87171">${inv}</strong> inválida(s) · <strong>${sel}</strong> seleccionada(s)${rangoLabel}`;
+}
+
+// Aplica en bloque la fecha del input bulk a todas las filas seleccionadas.
+function dateEditorBulkApply() {
+  const val = (document.getElementById('deBulkDate').value || '').trim();
+  if (!val) { toast('Ingresa una fecha en el campo superior antes de aplicar', 'warn'); return; }
+  if (!isValidISODate(val)) { toast('La fecha ingresada no es válida', 'error'); return; }
+  if (!dateEditorState.selected.size) { toast('No hay filas seleccionadas', 'warn'); return; }
+  let count = 0;
+  dateEditorState.selected.forEach(k => {
+    const r = dateEditorState.rows.find(x => dateRowKey(x) === k);
+    if (r) {
+      r.currentDate = val;
+      r.invalid = false;
+      r.modified = (val !== r.originalDate);
+      count++;
+    }
+  });
+  renderDateEditorTable();
+  toast(`✓ Fecha ${val} aplicada a ${count} fila(s)`);
+}
+
+// Aplica los cambios pendientes al raw y cierra.
+function dateEditorApplyAndClose() {
+  // Validar que no haya fechas inválidas
+  const invalidRows = dateEditorState.rows.filter(r => r.invalid);
+  if (invalidRows.length) {
+    toast(`No se puede aplicar: hay ${invalidRows.length} fecha(s) inválida(s). Corrige o revierte antes de continuar.`, 'error');
+    return;
+  }
+
+  const toApply = dateEditorState.rows.filter(r => r.modified);
+  if (!toApply.length) {
+    toast('No hay cambios pendientes', 'warn');
+    closeDateEditor();
+    return;
+  }
+
+  // Agrupar por archivo para marcar modified en cada uno y re-construir rows
+  // de la vista principal (que dependen de la fecha mostrada).
+  const touchedFiles = new Set();
+  toApply.forEach(r => {
+    const file = state.files[r.fileKey];
+    if (!file) return;
+    const item = file.raw?.usuarios?.[0]?.servicios?.[r.tipo]?.[r.idx];
+    if (!item) return;
+    // Reconstruir cadena final preservando la hora original exacta
+    const finalVal = joinDateTime(r.currentDate, r.originalTime);
+    item[r.field] = finalVal;
+    // Sincronizar el modelo local del editor de fechas
+    r.originalFull = finalVal;
+    r.originalDate = r.currentDate;
+    r.modified = false;
+    file.modified = true;
+    file.persistentChanges = true;
+    touchedFiles.add(r.fileKey);
+  });
+
+  // Reconstruir las rows de la vista principal para cada archivo tocado,
+  // preservando los valores actuales de numAutorizacion (que viven en file.raw).
+  // Esto actualiza la columna "fecha" visible en la tabla principal.
+  touchedFiles.forEach(fileKey => {
+    const file = state.files[fileKey];
+    if (!file) return;
+    // Preservar mapa tipo+idx -> current (autorización editada) antes de reconstruir
+    const overrides = {};
+    file.rows.forEach(r => { overrides[`${r.tipo}__${r.idx}`] = { current: r.current, original: r.original }; });
+    file.rows = buildRows(file.raw);
+    file.rows.forEach(r => {
+      const ov = overrides[`${r.tipo}__${r.idx}`];
+      if (ov) {
+        r.current = ov.current;
+        r.original = ov.original;
+      }
+    });
+  });
+
+  renderSidebar();
+  renderMain();
+  toast(`✓ ${toApply.length} fecha(s) actualizada(s) en ${touchedFiles.size} archivo(s)`);
+  closeDateEditor();
+}
+
+// Revierte las fechas modificadas a su valor original.
+function dateEditorRevertAll() {
+  let count = 0;
+  dateEditorState.rows.forEach(r => {
+    if (r.modified || r.invalid) {
+      r.currentDate = r.originalDate;
+      r.modified = false;
+      r.invalid = false;
+      count++;
+    }
+  });
+  renderDateEditorTable();
+  if (count) toast(`↩ ${count} fecha(s) revertida(s)`);
+  else toast('No había cambios que revertir', 'warn');
+}
+
+function tipoLabelShort(tipo) {
+  const m = {
+    consultas: 'Consulta',
+    procedimientos: 'Procedim.',
+    medicamentos: 'Medicam.',
+    otrosServicios: 'Otro Serv.',
+    hospitalizacion: 'Hospital.',
+    urgencias: 'Urgencia',
+  };
+  return m[tipo] || tipo;
+}
+
+// Inicializa el flatpickr de rango del editor.
+function initDateEditorRangePicker() {
+  const el = document.getElementById('deRangoFecha');
+  if (!el) return;
+  if (el._flatpickr) { el._flatpickr.destroy(); }
+  flatpickr(el, {
+    mode: "range",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d-m-Y",
+    allowInput: false,
+    locale: "es",
+    defaultDate: [dateEditorState.filter.fechaDesde || null, dateEditorState.filter.fechaHasta || null].filter(Boolean),
+    onChange: (selectedDates) => {
+      if (selectedDates.length === 2) {
+        dateEditorState.filter.fechaDesde = selectedDates[0].toISOString().split('T')[0];
+        dateEditorState.filter.fechaHasta = selectedDates[1].toISOString().split('T')[0];
+      } else {
+        dateEditorState.filter.fechaDesde = '';
+        dateEditorState.filter.fechaHasta = '';
+      }
+      renderDateEditorTable();
+    }
+  });
+}
+
+// Listeners del editor de fechas
+document.getElementById('btnOpenDateEditor').addEventListener('click', openDateEditor);
+document.getElementById('btnCloseDateEditor').addEventListener('click', closeDateEditor);
+document.getElementById('dateEditorOverlay').addEventListener('click', e => {
+  if (e.target.id === 'dateEditorOverlay') closeDateEditor();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('dateEditorOverlay').classList.contains('visible')) {
+    closeDateEditor();
+  }
+});
+
+document.getElementById('deFileSelect').addEventListener('change', e => {
+  dateEditorState.filter.fileKey = e.target.value;
+  renderDateEditorTable();
+});
+document.getElementById('deTipoFilter').addEventListener('change', e => {
+  dateEditorState.filter.tipo = e.target.value;
+  renderDateEditorTable();
+});
+document.getElementById('deSearch').addEventListener('input', e => {
+  dateEditorState.filter.search = e.target.value;
+  renderDateEditorTable();
+});
+document.getElementById('deSelectAll').addEventListener('change', e => {
+  const visible = getDateEditorFilteredRows();
+  if (e.target.checked) {
+    visible.forEach(r => dateEditorState.selected.add(dateRowKey(r)));
+  } else {
+    visible.forEach(r => dateEditorState.selected.delete(dateRowKey(r)));
+  }
+  renderDateEditorTable();
+});
+document.getElementById('btnDeBulkApply').addEventListener('click', dateEditorBulkApply);
+document.getElementById('btnDeRevertAll').addEventListener('click', dateEditorRevertAll);
+document.getElementById('btnDeApplyClose').addEventListener('click', dateEditorApplyAndClose);
+
+// Botón limpiar rango de fechas del editor
+document.getElementById('btnDeClearDates').addEventListener('click', () => {
+  const el = document.getElementById('deRangoFecha');
+  if (el && el._flatpickr) el._flatpickr.clear();
+  dateEditorState.filter.fechaDesde = '';
+  dateEditorState.filter.fechaHasta = '';
+  renderDateEditorTable();
+});
+
+// Init
+renderSidebar();
+</script>
+</body>
+</html>

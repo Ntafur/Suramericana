@@ -1,0 +1,68 @@
+{
+  "numDocumentoIdObligado": "860035992",
+  "numFactura": "11360002",
+  "tipoNota": "NC",
+  "numNota": "NC4521",
+  "usuarios": [
+    {
+      "tipoDocumentoIdentificacion": "CC",
+      "numDocumentoIdentificacion": "39554218",
+      "tipoUsuario": "02",
+      "fechaNacimiento": "1969-09-30",
+      "codSexo": "F",
+      "codPaisResidencia": "170",
+      "codMunicipioResidencia": "11001",
+      "codZonaTerritorialResidencia": "02",
+      "incapacidad": "NO",
+      "consecutivo": 1,
+      "codPaisOrigen": "170",
+      "servicios": {
+        "consultas": [
+          {
+            "codPrestador": "110010911101",
+            "fechaInicioAtencion": "2026-05-20 16:30",
+            "numAutorizacion": "777456321098",
+            "codConsulta": "890793",
+            "modalidadGrupoServicioTecSal": "01",
+            "grupoServicios": "05",
+            "codServicio": 1102,
+            "finalidadTecnologiaSalud": "15",
+            "causaMotivoAtencion": "38",
+            "codDiagnosticoPrincipal": "K297",
+            "codDiagnosticoRelacionado1": null,
+            "codDiagnosticoRelacionado2": null,
+            "codDiagnosticoRelacionado3": null,
+            "tipoDiagnosticoPrincipal": "01",
+            "tipoDocumentoIdentificacion": "CC",
+            "numDocumentoIdentificacion": "1077148046",
+            "vrServicio": 191918,
+            "conceptoRecaudo": "05",
+            "valorPagoModerador": 0,
+            "numFEVPagoModerador": null,
+            "consecutivo": 1
+          }
+        ],
+        "otrosServicios": [
+          {
+            "codPrestador": "110010911101",
+            "numAutorizacion": "777456321098",
+            "idMIPRES": null,
+            "fechaSuministroTecnologia": "2026-05-20 17:10",
+            "tipoOS": "03",
+            "codTecnologiaSalud": "5DSA01",
+            "nomTecnologiaSalud": "DERECHOS DE SALA DE OBSERVACION EN URGENCIAS COMPLEJIDAD ALT",
+            "cantidadOS": 1,
+            "tipoDocumentoIdentificacion": "CC",
+            "numDocumentoIdentificacion": "1077148046",
+            "vrUnitOS": 258137,
+            "vrServicio": 258137,
+            "conceptoRecaudo": "05",
+            "valorPagoModerador": 0,
+            "numFEVPagoModerador": null,
+            "consecutivo": 1
+          }
+        ]
+      }
+    }
+  ]
+}

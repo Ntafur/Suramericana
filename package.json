@@ -1,0 +1,13 @@
+{
+  "name": "suramericana-editor-rips",
+  "version": "11.0.0",
+  "private": true,
+  "description": "Editor RIPS JSON: corrección de numAutorizacion, fechas y notas (NA) para archivos RIPS",
+  "type": "module",
+  "scripts": {
+    "test": "node qa/qa-editor.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}
